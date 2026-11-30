@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sjaldgæfa svarið</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: skólaatlas – glaðlegt en skýrt, fyrir 12 ára krakka og skjávarpa
+   IDEA: hæðarkvarði á landakorti – sjaldgæfara svar = hærra upp fjallið
+   PICTURE: fjall litað í hæðarlitum atlasins, eitt þrep fyrir hvert stigastig
+   COLOUR and TYPE: sjávarblátt grunnlag, pappírskort, hæðarlitir, magenta leiðarlína; Overpass
+   LAYOUT: ein miðjusúla, stórt letur, virkar á síma og töflu */
+:root{color-scheme:light dark;--bg:light-dark(#cfe6ee,#0d1c24);--paper:light-dark(#fbfbf2,#142a35);--ink:light-dark(#13242e,#e8f1f4);--mute:light-dark(#4a5d68,#9db3bd);--line:light-dark(#a9c9d4,#2a4756);--acc:#d6127e;--ok:light-dark(#1d7a46,#5fd08e);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(18px,4vw,48px) max(4vw,14px)}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3.6vw,34px);line-height:1.15;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:6px 0 0}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);margin-top:18px;box-shadow:0 2px 0 var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
+.hero svg{width:100%;height:auto;display:block}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:6px}
+.legend li{display:flex;align-items:center;gap:10px}
+.sw{width:22px;height:22px;border-radius:6px;flex:none;border:1px solid rgba(0,0,0,.15)}
+.legend b{flex:1}.legend span{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rules{margin:14px 0 0;padding-left:20px}.rules li{margin:4px 0}
+.opts{display:flex;flex-wrap:wrap;gap:18px 28px;margin-top:18px}
+.opts fieldset{border:0;margin:0;padding:0}.opts legend{font-weight:600;margin-bottom:6px;color:var(--mute);font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative}.seg input{position:absolute;opacity:0}
+.seg span{display:inline-block;padding:10px 16px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;min-height:44px}
+.seg input:checked+span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;min-height:48px;padding:10px 24px;cursor:pointer;background:var(--acc);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.top{display:flex;justify-content:space-between;gap:10px;font-weight:600;color:var(--mute)}
+.top b{color:var(--ink);font-variant-numeric:tabular-nums}
+.timer{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0 22px}
+.timer i{display:block;height:100%;width:100%;background:var(--acc);transition:width .1s linear}
+.prompt{font-size:clamp(26px,4.4vw,40px);line-height:1.12;font-weight:800;margin:0 0 20px;text-wrap:balance}
+form{display:flex;gap:10px;flex-wrap:wrap}
+form input{flex:1 1 240px;font:inherit;font-size:20px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);min-height:52px}
+.msg{min-height:28px;margin-top:10px;font-weight:600}
+.msg.bad{color:var(--bad)}.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.res{font-size:clamp(22px,3.4vw,30px);font-weight:800;margin:0}
+.res.ok{color:var(--ok)}.res.no{color:var(--bad)}
+.note{margin:8px 0 0;color:var(--mute)}
+.meter{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:16px 0 4px}
+.meter div{height:14px;border-radius:4px;opacity:.28}.meter div.on{opacity:1;height:22px;margin-top:-4px;box-shadow:0 0 0 2px var(--ink)}
+.tiers{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.tier{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:start}
+.tag{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap;justify-self:start}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;font-size:15px}
+.chip.me{border-color:var(--acc);background:var(--acc);color:#fff;font-weight:800}
+.big{font-size:clamp(56px,12vw,96px);font-weight:800;line-height:1;margin:6px 0;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bankq{border-top:1px solid var(--line);padding:14px 0}.bankq h3{margin:0 0 8px;font-size:18px}
+.small{font-size:14px;color:var(--mute)}
+a{color:var(--acc)}
+.search{width:100%;font:inherit;font-size:18px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);min-height:50px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:16px}
+.grid button,.nb{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:600;text-align:left;border-radius:10px;min-height:46px;padding:8px 12px}
+.grid button:hover,.nb:hover{border-color:var(--acc)}
+.nb{min-height:36px;padding:4px 12px;font-size:15px;border-radius:999px}
+.facts{display:grid;grid-template-columns:10em minmax(0,1fr);gap:10px 16px;margin:16px 0 0}
+.facts dt{color:var(--mute);font-weight:600}.facts dd{margin:0}
+.fun{margin-top:18px;padding:14px 16px;border-left:5px solid var(--acc);background:var(--bg);border-radius:8px}
+.rg{display:inline-block;font-size:14px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--mute)}
+@media(max-width:560px){.facts{grid-template-columns:1fr;gap:2px}.facts dd{margin-bottom:10px}}
+[hidden]{display:none!important}
+@media(max-width:640px){.hero{grid-template-columns:1fr}.tier{grid-template-columns:1fr;gap:4px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}.timer i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="start">
+  <h1>Sjaldgæfa svarið</h1>
+  <p class="sub">Landafræði Evrópu · 7. bekkur</p>
+  <div class="card hero">
+    <svg viewBox="0 0 400 250" role="img" aria-label="Fjall litað í sex hæðarþrepum">
+      <defs><clipPath id="mt"><path d="M0 250 L95 140 L135 165 L215 22 L275 118 L318 92 L400 170 L400 250Z"/></clipPath></defs>
+      <g clip-path="url(#mt)" id="bands"></g>
+      <path d="M0 250 L95 140 L135 165 L215 22 L275 118 L318 92 L400 170" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" opacity=".7"/>
+      <path d="M20 238 C90 226 120 200 160 186 S230 120 214 30" fill="none" stroke="#d6127e" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+      <circle cx="214" cy="30" r="6" fill="#d6127e"/>
+    </svg>
+    <ol class="legend" id="legend"></ol>
+  </div>
+  <div class="card">
+    <h2>Svona spilar þú</h2>
+    <ul class="rules">
+      <li>Þú færð <b>7 spurningar</b>. Hver spurning á mörg rétt svör.</li>
+      <li>Því <b>sjaldgæfara</b> sem rétta svarið er, því hærra kemstu upp fjallið og því fleiri stig færðu.</li>
+      <li>Þú svarar <b>einu sinni</b> í hverri spurningu. Ef orðið er óþekkt máttu reyna aftur.</li>
+      <li>Rangt svar eða tíminn búinn gefur 0 stig.</li>
+    </ul>
+    <div class="opts">
+      <fieldset><legend>Tími á spurningu</legend><div class="seg">
+        <label><input type="radio" name="t" value="30"><span>30 sek</span></label>
+        <label><input type="radio" name="t" value="40" checked><span>40 sek</span></label>
+        <label><input type="radio" name="t" value="60"><span>60 sek</span></label>
+      </div></fieldset>
+      <fieldset><legend>Spurningar</legend><div class="seg">
+        <label><input type="radio" name="m" value="dagur" checked><span>Spurningar dagsins</span></label>
+        <label><input type="radio" name="m" value="handahof"><span>Af handahófi</span></label>
+      </div></fieldset>
+    </div>
+    <p class="small">Spurningar dagsins eru eins hjá öllum í bekknum í dag – þá er hægt að bera saman stig.</p>
+    <div class="row"><button id="go">Byrja leik</button><button class="ghost" id="showLearn">Lærdómshamur – lesa um löndin</button></div>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <div class="top"><span id="qn"></span><span>Stig: <b id="score">0</b></span></div>
+  <div class="timer"><i id="bar"></i></div>
+  <div class="card">
+    <p class="prompt" id="prompt"></p>
+    <form id="f" autocomplete="off">
+      <input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Skrifaðu svarið…" aria-label="Svar">
+      <button id="submit">Svara</button>
+    </form>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div id="reveal" hidden>
+      <p class="res" id="resHead"></p>
+      <p class="note" id="resNote"></p>
+      <div class="meter" id="meter"></div>
+      <div class="row" id="readMore"></div>
+      <div class="row"><button id="next">Næsta spurning</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="end" hidden>
+  <h1>Leiðangri lokið</h1>
+  <div class="card">
+    <p class="big"><span id="total">0</span><span class="small"> / 700 stig</span></p>
+    <h2 id="verdict"></h2>
+    <table class="stack"><thead><tr><th>Spurning</th><th>Þitt svar</th><th>Þrep</th><th class="n">Stig</th></tr></thead><tbody id="sum"></tbody></table>
+    <div class="row"><button id="again">Spila aftur</button><button class="ghost" id="home">Upphafssíða</button></div>
+  </div>
+</section>
+
+<section id="learn" hidden>
+  <h1>Lærdómshamur</h1>
+  <p class="sub">Lestu þér til um löndin í Evrópu. Smelltu á land til að sjá meira.</p>
+  <div class="row"><button class="ghost" id="learnBack">Til baka</button></div>
+  <div class="card" id="learnList">
+    <input id="search" class="search" placeholder="Leita að landi…" aria-label="Leita að landi" autocomplete="off" spellcheck="false">
+    <div class="seg" id="regions" style="margin-top:12px"></div>
+    <div class="grid" id="lands"></div>
+  </div>
+  <div class="card" id="landCard" hidden></div>
+</section>
+
+<section id="bank" hidden>
+  <h1>Spurningabankinn</h1>
+  <p class="sub">Öll rétt svör og stigaþrep. Breyttu listanum SPURNINGAR efst í kóðanum til að bæta við eða laga.</p>
+  <div class="row"><button class="ghost" id="bankBack">Til baka</button></div>
+  <div class="card" id="bankList"></div>
+</section>
+
+</div>
+<script>
+{
+/* ======= STIGAÞREP ======= */
+const TIERS=[null,
+ {n:'Augljóst',p:10,c:'#5f9e6e',t:'#0d2414'},
+ {n:'Algengt',p:25,c:'#a6c97f',t:'#1d2b0e'},
+ {n:'Gott',p:40,c:'#e8d77e',t:'#2e2706'},
+ {n:'Sjaldgæft',p:60,c:'#dba05c',t:'#2f1a04'},
+ {n:'Fágætt',p:80,c:'#a8551b',t:'#fff'},
+ {n:'Gullmoli',p:100,c:'#d6127e',t:'#fff'}];
+
+/* ======= HEITI: id: [opinbert heiti, samheiti...] =======
+   Ekki þarf að skrá útgáfur án kommu/broddstafa – leikurinn tekur við þeim sjálfur. */
+const E={
+albania:['Albanía'],andorra:['Andorra'],austurriki:['Austurríki'],belgia:['Belgía'],
+bosnia:['Bosnía og Hersegóvína','Bosnía','Bosnía-Hersegóvína','Bosnía og Herzegóvína'],
+bretland:['Bretland','Stóra-Bretland','Sameinaða konungsríkið','Breska konungsríkið'],
+bulgaria:['Búlgaría'],danmork:['Danmörk'],eistland:['Eistland'],finnland:['Finnland'],frakkland:['Frakkland'],
+grikkland:['Grikkland'],holland:['Holland','Niðurlönd'],hvitarussland:['Hvíta-Rússland','Hvítarússland','Belarús'],
+irland:['Írland'],island:['Ísland'],italia:['Ítalía'],kosovo:['Kósovó'],kroatia:['Króatía'],kypur:['Kýpur'],
+lettland:['Lettland'],liechtenstein:['Liechtenstein','Lichtenstein','Liktenstein'],lithaen:['Litháen','Litáen'],
+luxemborg:['Lúxemborg','Luxemburg','Lúxembúrg'],malta:['Malta'],moldova:['Moldóva','Moldavía'],monako:['Mónakó','Monaco'],
+nmakedonia:['Norður-Makedónía','Makedónía'],noregur:['Noregur'],portugal:['Portúgal'],polland:['Pólland'],
+rumenia:['Rúmenía'],russland:['Rússland'],sanmarino:['San Marínó','Sanmarínó'],serbia:['Serbía'],
+slovakia:['Slóvakía'],slovenia:['Slóvenía'],spann:['Spánn'],sviss:['Sviss','Svissland'],svithjod:['Svíþjóð'],
+svartfjallaland:['Svartfjallaland','Montenegró'],tekkland:['Tékkland','Tékkía'],ungverjaland:['Ungverjaland'],
+ukraina:['Úkraína'],vatikanid:['Vatíkanið','Páfagarður','Vatíkanborg','Vatíkan'],thyskaland:['Þýskaland'],
+tyrkland:['Tyrkland'],georgia:['Georgía'],armenia:['Armenía'],aserbaidsjan:['Aserbaídsjan','Aserbaísjan'],
+kasakstan:['Kasakstan','Kasakhstan'],kina:['Kína'],mongolia:['Mongólía'],nkorea:['Norður-Kórea'],
+bandarikin:['Bandaríkin'],kanada:['Kanada'],brasilia:['Brasilía'],surinam:['Súrínam'],gibraltar:['Gíbraltar'],graenland:['Grænland'],
+reykjavik:['Reykjavík'],oslo:['Ósló'],stokkholmur:['Stokkhólmur','Stokkhólm','Stockholm'],kaupmannahofn:['Kaupmannahöfn'],
+helsinki:['Helsinki'],tallinn:['Tallinn','Tallin'],riga:['Ríga'],vilnius:['Vilníus'],thorshofn:['Þórshöfn','Tórshavn'],
+nuuk:['Nuuk'],mariuhofn:['Maríuhöfn','Mariehamn'],
+madrid:['Madríd'],paris:['París'],rom:['Róm','Róma'],valletta:['Valletta','Valetta'],ljubljana:['Ljúbljana'],
+zagreb:['Zagreb'],sarajevo:['Sarajevó'],podgorica:['Podgorica'],tirana:['Tírana'],athena:['Aþena','Athena'],
+nikosia:['Nikósía'],ankara:['Ankara'],istanbul:['Istanbúl'],barcelona:['Barcelona','Barselóna'],lissabon:['Lissabon'],
+berlin:['Berlín'],munchen:['München','Munich'],hamborg:['Hamborg','Hamburg'],frankfurt:['Frankfurt'],koln:['Köln','Kölnarborg','Cologne'],
+stuttgart:['Stuttgart'],dusseldorf:['Düsseldorf','Dysseldorf'],leipzig:['Leipzig'],dortmund:['Dortmund'],essen:['Essen'],
+bremen:['Brimar','Bremen'],dresden:['Dresden'],hannover:['Hannover','Hannóver'],nurnberg:['Nürnberg','Nuremberg'],duisburg:['Duisburg'],
+bonn:['Bonn'],minsk:['Minsk'],sofia:['Sófía'],prag:['Prag','Praha','Prague'],budapest:['Búdapest'],kisinev:['Kisínev','Chisinau','Kishinev'],varsja:['Varsjá','Warszawa','Warsaw'],bukarest:['Búkarest','Bucharest'],moskva:['Moskva','Moscow'],bratislava:['Bratislava'],kaenugardur:['Kænugarður','Kyiv','Kiev','Kíev'],brussel:['Brussel','Brussels','Bruxelles'],vaduz:['Vaduz'],amsterdam:['Amsterdam'],bern:['Bern','Berne'],haag:['Haag','Den Haag'],london:['London','Lundúnir'],dublin:['Dublin','Dyflinn'],belgrad:['Belgrad','Beograd'],vin:['Vín','Vienna','Wien'],zurich:['Zürich'],
+sikiley:['Sikiley'],sardinia:['Sardinía'],korsika:['Korsíka'],krit:['Krít'],mallorca:['Mallorca','Majorka','Majorca'],
+ibiza:['Ibiza','Íbísa'],menorca:['Menorca','Menorka'],rodos:['Ródos','Rhodos'],korfu:['Korfú','Kerkýra'],
+santorini:['Santorini','Santoríní'],mykonos:['Mýkonos'],kapri:['Kaprí','Capri'],lesbos:['Lesbos'],elba:['Elba'],gozo:['Gozo','Gózó'],
+tenerife:['Tenerife'],kanarieyjar:['Kanaríeyjar'],
+alparnir:['Alparnir','Alpafjöll','Alpafjöllin','Alpar'],pyrenea:['Pýreneafjöll','Pýreneafjöllin'],karpata:['Karpatafjöll','Karpatafjöllin','Karpatar'],
+ural:['Úralfjöll','Úralfjöllin','Úral'],appennina:['Appennínafjöll','Apennínafjöll','Appennínar'],kakasus:['Kákasusfjöll','Kákasusfjöllin','Kákasus'],
+balkanfjoll:['Balkanfjöll'],kjolur:['Kjölur','Kjölurinn','Skandinavíufjöll'],tatra:['Tatrafjöll','Tatra'],jura:['Júrafjöll','Jura'],
+dinarisku:['Dínarísku Alparnir','Dínarísku Alpafjöllin','Dínarísku fjöllin'],
+himalaja:['Himalajafjöll','Himalaja'],klettafjoll:['Klettafjöll','Klettafjöllin'],andesfjoll:['Andesfjöll','Andesfjöllin'],
+dona:['Dóná','Donau','Danube'],rin:['Rín','Rínarfljót','Rhein'],temsa:['Temsá','Thames','Tems'],signa:['Signa','Seine','Signufljót'],
+volga:['Volga'],tiber:['Tíber','Tíberfljót'],saxelfur:['Saxelfur','Saxelfa','Elbe'],po:['Pó','Pófljót'],rona:['Róna','Rhone','Rhône'],
+loire:['Loire'],oder:['Óder','Oder','Odra'],visla:['Visla','Vistula','Wisla'],dnepr:['Dnépr','Dnjepr','Dnipro','Dnieper'],
+ebro:['Ebró'],tagus:['Tagus','Tajo','Tejo'],don:['Don'],mosel:['Mósel','Mosel','Moselle'],
+nil:['Níl'],amason:['Amasónfljót','Amason','Amasón'],mississippi:['Mississippi'],thjorsa:['Þjórsá']
+};
+
+/* Orð sem gefa ábendingu en kosta ekki tilraun */
+const HINT={england:'Skrifaðu heiti ríkisins: Bretland.',skotland:'Skrifaðu heiti ríkisins: Bretland.',wales:'Skrifaðu heiti ríkisins: Bretland.','nordur irland':'Skrifaðu heiti ríkisins: Bretland.'};
+
+/* ======= SPURNINGAR =======
+   a: rétt svör { id: þrep 1–6 }   f: fróðleikur við rétt svar   v: skýring við algeng röng svör */
+const SPURNINGAR=[
+{q:'Nefndu land sem Dóná rennur um.',
+ a:{austurriki:1,thyskaland:2,ungverjaland:2,serbia:3,rumenia:3,slovakia:4,kroatia:4,bulgaria:4,ukraina:5,moldova:6},
+ f:{austurriki:'Dóná rennur í gegnum Vín.',ungverjaland:'Dóná rennur í gegnum Búdapest.',serbia:'Dóná rennur í gegnum Belgrad.',slovakia:'Dóná rennur í gegnum Bratislava.',moldova:'Moldóva á aðeins örstuttan spöl af bakka Dónár.',ukraina:'Dóná rennur til sjávar í Svartahaf við suðurlandamæri Úkraínu.'},
+ v:{tekkland:'Dóná rennur ekki um Tékkland – en Saxelfur gerir það.',polland:'Helstu fljót Póllands eru Visla og Óder.',sviss:'Dóná rennur ekki um Sviss – en Rín gerir það.'}},
+{q:'Nefndu land sem á landamæri að Þýskalandi.',
+ a:{frakkland:1,polland:2,danmork:2,austurriki:2,holland:3,sviss:3,belgia:4,tekkland:4,luxemborg:6},
+ f:{luxemborg:'Lúxemborg er eitt minnsta ríki Evrópu.'},
+ v:{italia:'Ítalía og Þýskaland eiga ekki sameiginleg landamæri – önnur lönd eru á milli.',svithjod:'Eystrasalt skilur Svíþjóð og Þýskaland að.'}},
+{q:'Nefndu landlukt ríki í Evrópu – ríki sem á enga strönd að sjó.',
+ a:{sviss:1,austurriki:2,ungverjaland:3,tekkland:3,luxemborg:3,serbia:4,slovakia:4,hvitarussland:4,vatikanid:4,liechtenstein:5,sanmarino:5,andorra:5,moldova:5,nmakedonia:6,kosovo:6},
+ f:{vatikanid:'Vatíkanið er minnsta ríki heims.',liechtenstein:'Liechtenstein er umkringt löndum sem eru sjálf landlukt.'},
+ v:{bosnia:'Bosnía og Hersegóvína á um 20 km strönd við Adríahaf.',slovenia:'Slóvenía á stutta strönd við Adríahaf.',belgia:'Belgía á strönd að Norðursjó.'}},
+{q:'Nefndu Evrópuland sem notar evru.',
+ a:{thyskaland:1,frakkland:1,spann:1,italia:1,portugal:2,grikkland:2,holland:2,irland:2,finnland:2,austurriki:2,belgia:3,luxemborg:4,eistland:4,lettland:4,lithaen:4,malta:4,kypur:4,slovakia:4,slovenia:4,kroatia:4,bulgaria:5,monako:5,andorra:5,sanmarino:5,vatikanid:5,svartfjallaland:6,kosovo:6},
+ f:{bulgaria:'Búlgaría tók upp evru 1. janúar 2026.',svartfjallaland:'Svartfjallaland notar evru án þess að vera í ESB.',kosovo:'Kósovó notar evru án þess að vera í ESB.'},
+ v:{danmork:'Danmörk notar danska krónu.',svithjod:'Svíþjóð notar sænska krónu.',noregur:'Noregur notar norska krónu.',island:'Ísland notar íslenska krónu.',bretland:'Bretland notar sterlingspund.',sviss:'Sviss notar svissneskan franka.',polland:'Pólland notar zloty.',ungverjaland:'Ungverjaland notar forintu.',tekkland:'Tékkland notar tékkneska krónu.'}},
+{q:'Nefndu höfuðborg (eða höfuðstað) á Norðurlöndum eða í Eystrasaltsríkjunum.',
+ a:{reykjavik:1,oslo:1,kaupmannahofn:1,stokkholmur:2,helsinki:3,thorshofn:5,nuuk:5,tallinn:5,riga:5,vilnius:6,mariuhofn:6},
+ f:{thorshofn:'Þórshöfn er höfuðstaður Færeyja.',nuuk:'Nuuk er höfuðstaður Grænlands.',mariuhofn:'Maríuhöfn er höfuðstaður Álandseyja.',tallinn:'Tallinn er höfuðborg Eistlands.',riga:'Ríga er höfuðborg Lettlands.',vilnius:'Vilníus er höfuðborg Litháens.'}},
+{q:'Nefndu höfuðborg Evrópulands sem á strönd að Miðjarðarhafi.',
+ a:{rom:1,madrid:1,paris:2,athena:2,valletta:4,nikosia:4,monako:5,zagreb:5,ljubljana:5,tirana:5,sarajevo:6,podgorica:6},
+ f:{valletta:'Valletta er ein minnsta höfuðborg Evrópu.',madrid:'Madríd er ekki við sjó – en Spánn á langa strönd að Miðjarðarhafi.',paris:'París er langt frá sjó – en Frakkland á strönd að Miðjarðarhafi.',sarajevo:'Bosnía og Hersegóvína á örstutta strönd við Adríahaf, sem er hluti Miðjarðarhafs.'},
+ v:{istanbul:'Istanbúl er ekki höfuðborg.',ankara:'Í þessum leik teljum við Tyrkland ekki til Evrópu.',barcelona:'Barcelona er við Miðjarðarhaf en er ekki höfuðborg.',lissabon:'Portúgal á strönd að Atlantshafi, ekki Miðjarðarhafi.'}},
+{q:'Nefndu land sem á strönd að Eystrasalti.',
+ a:{svithjod:1,finnland:2,danmork:2,thyskaland:3,polland:3,russland:4,eistland:4,lettland:5,lithaen:5},
+ f:{russland:'Sankti Pétursborg og Kalíníngrad standa við Eystrasalt.'},
+ v:{noregur:'Noregur á strönd að Norðursjó og Atlantshafi, ekki Eystrasalti.',hvitarussland:'Hvíta-Rússland er landlukt.'}},
+{q:'Nefndu Evrópuland sem á strönd að Svartahafi.',
+ a:{ukraina:2,russland:2,rumenia:4,bulgaria:4,georgia:6},
+ f:{georgia:'Georgía er á mörkum Evrópu og Asíu.'},
+ v:{tyrkland:'Í þessum leik teljum við Tyrkland ekki til Evrópu.',grikkland:'Grikkland á strönd að Eyjahafi og Miðjarðarhafi, ekki Svartahafi.',moldova:'Moldóva er landlukt – þó rétt hjá Svartahafi.'}},
+{q:'Nefndu eyju í Miðjarðarhafi.',
+ a:{mallorca:1,kypur:2,krit:2,sikiley:2,malta:2,ibiza:3,sardinia:3,korsika:4,rodos:4,menorca:4,korfu:5,santorini:5,mykonos:5,kapri:5,lesbos:6,elba:6,gozo:6},
+ f:{sikiley:'Sikiley er stærsta eyja Miðjarðarhafsins.',kypur:'Kýpur er þriðja stærsta eyja Miðjarðarhafsins.',elba:'Napóleon var sendur í útlegð til Elbu.'},
+ v:{tenerife:'Tenerife er ein af Kanaríeyjum – í Atlantshafi.',kanarieyjar:'Kanaríeyjar eru í Atlantshafi.'}},
+{q:'Nefndu land sem á landamæri að Frakklandi.',
+ a:{spann:1,thyskaland:1,italia:2,sviss:3,belgia:3,luxemborg:4,andorra:5,monako:5,brasilia:6,surinam:6,holland:6},
+ f:{brasilia:'Um Frönsku Gvæjana í Suður-Ameríku!',surinam:'Um Frönsku Gvæjana í Suður-Ameríku!',holland:'Um eyjuna Sankti Martin í Karíbahafi!'},
+ v:{bretland:'Bretland og Frakkland tengjast um Ermarsundsgöngin en eiga ekki landamæri á landi.'}},
+{q:'Nefndu fjallgarð í Evrópu.',
+ a:{alparnir:1,pyrenea:3,ural:4,karpata:4,kakasus:4,appennina:5,kjolur:5,balkanfjoll:5,tatra:6,jura:6,dinarisku:6},
+ f:{ural:'Úralfjöll eru oft talin mörk Evrópu og Asíu.',kakasus:'Elbrus í Kákasusfjöllum er hæsta fjall Evrópu.',kjolur:'Kjölur liggur eftir endilöngum Skandinavíuskaga.'},
+ v:{himalaja:'Himalajafjöll eru í Asíu.',klettafjoll:'Klettafjöllin eru í Norður-Ameríku.',andesfjoll:'Andesfjöll eru í Suður-Ameríku.'}},
+{q:'Nefndu stórfljót í Evrópu (ekki á Íslandi).',
+ a:{dona:1,rin:2,temsa:2,signa:3,volga:3,tiber:4,saxelfur:4,po:5,rona:5,loire:5,oder:5,visla:5,dnepr:5,ebro:6,tagus:6,don:6,mosel:6},
+ f:{volga:'Volga er lengsta fljót Evrópu.',temsa:'Temsá rennur í gegnum London.',signa:'Signa rennur í gegnum París.',tiber:'Tíber rennur í gegnum Róm.'},
+ v:{nil:'Níl er í Afríku.',amason:'Amasónfljót er í Suður-Ameríku.',mississippi:'Mississippi er í Norður-Ameríku.',thjorsa:'Þjórsá er á Íslandi – reyndu stórfljót á meginlandinu!'}},
+{q:'Nefndu land þar sem þýska er opinbert tungumál.',
+ a:{thyskaland:1,austurriki:2,sviss:3,liechtenstein:5,luxemborg:5,belgia:6},
+ f:{belgia:'Þýska er eitt af þremur opinberum tungumálum Belgíu.',luxemborg:'Í Lúxemborg eru lúxemborgíska, franska og þýska opinber mál.'},
+ v:{italia:'Þýska er opinbert mál í Suður-Týról, héraði á Ítalíu – en ekki í landinu öllu.',holland:'Í Hollandi er töluð hollenska.',danmork:'Í Danmörku er töluð danska.'}},
+{q:'Nefndu Evrópuland þar sem franska er opinbert tungumál.',
+ a:{frakkland:1,belgia:3,sviss:3,luxemborg:5,monako:5},
+ f:{belgia:'Franska er töluð í Vallóníu í suðurhluta Belgíu.'},
+ v:{kanada:'Franska er opinbert mál í Kanada – en Kanada er ekki í Evrópu.',andorra:'Í Andorra er katalónska opinbert mál.'}},
+{q:'Nefndu ríki í Evrópusambandinu.',
+ a:{thyskaland:1,frakkland:1,danmork:1,svithjod:2,finnland:2,spann:2,italia:2,polland:3,holland:3,belgia:3,portugal:3,grikkland:3,austurriki:3,irland:3,tekkland:4,ungverjaland:4,eistland:4,lettland:4,lithaen:4,rumenia:4,bulgaria:4,kroatia:4,luxemborg:4,slovakia:5,slovenia:5,malta:5,kypur:5},
+ f:{kroatia:'Króatía gekk síðast allra í ESB, árið 2013.'},
+ v:{noregur:'Noregur er ekki í ESB – en er í EES eins og Ísland.',island:'Ísland er í EES en ekki í ESB.',sviss:'Sviss er hvorki í ESB né EES.',bretland:'Bretland gekk úr ESB árið 2020.',tyrkland:'Tyrkland er ekki í ESB.',ukraina:'Úkraína hefur sótt um aðild en er ekki í ESB.'}},
+{q:'Nefndu land sem á landamæri að Rússlandi.',
+ a:{ukraina:1,finnland:2,hvitarussland:3,kina:3,noregur:4,eistland:4,lettland:4,polland:5,lithaen:5,kasakstan:5,mongolia:5,georgia:5,aserbaidsjan:6,nkorea:6},
+ f:{polland:'Um Kalíníngrad, rússneskt svæði við Eystrasalt.',lithaen:'Um Kalíníngrad, rússneskt svæði við Eystrasalt.',nkorea:'Landamærin eru aðeins um 18 km löng.'},
+ v:{bandarikin:'Aðeins Beringssund skilur á milli – engin landamæri á landi.',svithjod:'Svíþjóð og Rússland eiga ekki sameiginleg landamæri – annað land er á milli.'}},
+{q:'Nefndu eyríki í Evrópu.',
+ a:{island:1,bretland:2,irland:3,malta:4,kypur:4},
+ f:{malta:'Malta samanstendur af þremur byggðum eyjum.'},
+ v:{danmork:'Danmörk er að mestu á Jótlandsskaga.',graenland:'Grænland er hluti danska konungsríkisins og telst til Norður-Ameríku.'}},
+{q:'Nefndu land sem er að hluta eða öllu leyti á Balkanskaga.',
+ a:{grikkland:2,kroatia:2,serbia:3,albania:3,bulgaria:3,bosnia:4,svartfjallaland:4,nmakedonia:5,kosovo:5,rumenia:5,slovenia:5},
+ v:{tyrkland:'Í þessum leik teljum við Tyrkland ekki til Evrópu.',italia:'Ítalía er á Appennínaskaga.'}},
+{q:'Nefndu land eða svæði á Íberíuskaga.',
+ a:{spann:1,portugal:2,andorra:5,gibraltar:6},
+ f:{gibraltar:'Gíbraltar er breskt yfirráðasvæði.',andorra:'Andorra er í Pýreneafjöllum.'},
+ v:{frakkland:'Pýreneafjöll skilja Frakkland frá Íberíuskaga.'}},
+{q:'Nefndu land sem á landamæri að Ítalíu.',
+ a:{frakkland:1,sviss:2,austurriki:2,slovenia:4,vatikanid:5,sanmarino:6},
+ f:{vatikanid:'Vatíkanið er allt inni í Róm.',sanmarino:'San Marínó er eitt elsta lýðveldi heims.'},
+ v:{kroatia:'Adríahaf skilur Ítalíu og Króatíu að.'}},
+{q:'Nefndu land sem á landamæri að Póllandi.',
+ a:{thyskaland:1,ukraina:3,tekkland:3,hvitarussland:4,lithaen:5,slovakia:5,russland:6},
+ f:{russland:'Um Kalíníngrad, rússneskt svæði við Eystrasalt.'},
+ v:{ungverjaland:'Pólland og Ungverjaland eiga ekki sameiginleg landamæri – annað land er á milli.',lettland:'Lettland og Pólland eiga ekki sameiginleg landamæri.'}},
+{q:'Nefndu land sem á strönd að Norðursjó.',
+ a:{noregur:2,bretland:2,danmork:2,holland:3,thyskaland:3,belgia:4,frakkland:6},
+ f:{frakkland:'Frakkland á örstutta strönd að Norðursjó við Dunkerque.'},
+ v:{island:'Ísland er í Norður-Atlantshafi.'}},
+{q:'Nefndu Evrópuland með fleiri en 50 milljónir íbúa.',
+ a:{thyskaland:2,russland:2,frakkland:3,bretland:3,italia:4},
+ f:{russland:'Rússland er fjölmennasta land Evrópu.'},
+ v:{tyrkland:'Í þessum leik teljum við Tyrkland ekki til Evrópu.',spann:'Spánn er rétt undir 50 milljónum.',ukraina:'Úkraína er vel undir 50 milljónum.',polland:'Í Póllandi búa um 37 milljónir.'}},
+{q:'Nefndu land sem á landamæri að Slóvakíu.',
+ a:{tekkland:2,austurriki:2,polland:3,ungverjaland:3,ukraina:5},
+ f:{tekkland:'Tékkland og Slóvakía voru eitt land, Tékkóslóvakía, til ársins 1993.'},
+ v:{thyskaland:'Slóvakía og Þýskaland eiga ekki sameiginleg landamæri – önnur lönd eru á milli.',slovenia:'Slóvenía er annað land – sunnar, við Adríahaf.'}},
+{q:'Nefndu höfuðborg í Austur-Evrópu.',
+ a:{moskva:1,varsja:2,kaenugardur:2,prag:3,budapest:3,bukarest:4,sofia:4,minsk:5,bratislava:5,kisinev:6},
+ f:{kaenugardur:'Kænugarður er höfuðborg Úkraínu.',kisinev:'Kisínev er höfuðborg Moldóvu.',minsk:'Minsk er höfuðborg Hvíta-Rússlands.'},
+ v:{belgrad:'Serbía telst til Suður-Evrópu.',tallinn:'Eystrasaltslöndin teljast til Norður-Evrópu.',riga:'Eystrasaltslöndin teljast til Norður-Evrópu.',vilnius:'Eystrasaltslöndin teljast til Norður-Evrópu.'}},
+{q:'Nefndu höfuðborg í Vestur-Evrópu.',
+ a:{paris:1,berlin:1,vin:2,amsterdam:2,brussel:3,bern:4,luxemborg:5,monako:5,vaduz:6},
+ f:{amsterdam:'Amsterdam er höfuðborgin, en ríkisstjórnin situr í Haag.',vaduz:'Vaduz er höfuðborg Liechtenstein.',luxemborg:'Höfuðborg Lúxemborgar heitir líka Lúxemborg.'},
+ v:{haag:'Í Haag situr ríkisstjórn Hollands, en Haag er ekki höfuðborgin.',zurich:'Zürich er stærsta borg Sviss, en ekki höfuðborgin.',london:'Bretland telst til Norður-Evrópu.',dublin:'Írland telst til Norður-Evrópu.'}},
+{q:'Nefndu borg í Þýskalandi með fleiri en hálfa milljón íbúa.',
+ a:{berlin:1,munchen:2,hamborg:3,frankfurt:3,koln:4,dortmund:4,stuttgart:4,dusseldorf:5,leipzig:5,dresden:5,bremen:5,essen:6,hannover:6,nurnberg:6,duisburg:6},
+ f:{berlin:'Berlín er stærsta borg Þýskalands.',duisburg:'Duisburg er alveg á mörkunum – um hálf milljón íbúa.',bremen:'Á íslensku heitir Bremen Brimar.'},
+ v:{bonn:'Bonn var höfuðborg Vestur-Þýskalands en íbúar eru færri en 500.000.',vin:'Vín er í Austurríki.',zurich:'Zürich er í Sviss.'}}
+];
+
+
+/* ======= LÆRDÓMSHAMUR: upplýsingar um löndin =======
+   r: N/V/A/S (Norður-, Vestur-, Austur-, Suður-Evrópa)  h: höfuðborg  t: tungumál  g: gjaldmiðill
+   i: íbúar (u.þ.b.)  n: nágrannalönd í Evrópu  s: strönd/haf  f: fróðleikur */
+const LAND={
+island:{r:'N',h:'Reykjavík',t:'íslenska',g:'íslensk króna',i:'um 390 þúsund',n:[],s:'Eyja í Norður-Atlantshafi',f:'Á Íslandi eru virk eldfjöll, hverir og jöklar, t.d. Vatnajökull, einn stærsti jökull Evrópu.'},
+noregur:{r:'N',h:'Ósló',t:'norska og samíska',g:'norsk króna',i:'um 5,6 milljónir',n:['svithjod','finnland','russland'],s:'Norðursjór, Noregshaf og Barentshaf',f:'Strönd Noregs er vogskorin af djúpum fjörðum. Sá lengsti heitir Sognsær.'},
+svithjod:{r:'N',h:'Stokkhólmur',t:'sænska',g:'sænsk króna',i:'um 10,6 milljónir',n:['noregur','finnland'],s:'Eystrasalt',f:'Eyrarsundsbrúin tengir Svíþjóð og Danmörku.'},
+finnland:{r:'N',h:'Helsinki',t:'finnska og sænska',g:'evra',i:'um 5,6 milljónir',n:['svithjod','noregur','russland'],s:'Eystrasalt',f:'Finnland er oft kallað land þúsund vatnanna – þar eru í raun yfir 180 þúsund stöðuvötn.'},
+danmork:{r:'N',h:'Kaupmannahöfn',t:'danska',g:'dönsk króna',i:'um 6 milljónir',n:['thyskaland'],s:'Norðursjór og Eystrasalt',f:'Grænland og Færeyjar tilheyra danska konungsríkinu.'},
+eistland:{r:'N',h:'Tallinn',t:'eistneska',g:'evra',i:'um 1,4 milljónir',n:['lettland','russland'],s:'Eystrasalt',f:'Eistland er eitt af þremur Eystrasaltslöndunum og er þekkt fyrir stafræna stjórnsýslu.'},
+lettland:{r:'N',h:'Ríga',t:'lettneska',g:'evra',i:'um 1,9 milljónir',n:['eistland','lithaen','hvitarussland','russland'],s:'Eystrasalt',f:'Ríga er stærsta borg Eystrasaltslandanna.'},
+lithaen:{r:'N',h:'Vilníus',t:'litháíska',g:'evra',i:'um 2,9 milljónir',n:['lettland','hvitarussland','polland','russland'],s:'Eystrasalt',f:'Litháen varð fyrst Sovétlýðveldanna til að lýsa yfir sjálfstæði, árið 1990.'},
+bretland:{r:'N',h:'London (Lundúnir)',t:'enska',g:'sterlingspund',i:'um 68 milljónir',n:['irland'],s:'Atlantshaf, Norðursjór og Ermarsund',f:'Bretland samanstendur af Englandi, Skotlandi, Wales og Norður-Írlandi.'},
+irland:{r:'N',h:'Dublin (Dyflinn)',t:'írska og enska',g:'evra',i:'um 5,3 milljónir',n:['bretland'],s:'Atlantshaf og Írlandshaf',f:'Írland er oft kallað Eyjan græna.'},
+frakkland:{r:'V',h:'París',t:'franska',g:'evra',i:'um 68 milljónir',n:['belgia','luxemborg','thyskaland','sviss','italia','monako','andorra','spann'],s:'Atlantshaf, Ermarsund og Miðjarðarhaf',f:'Mont Blanc í Ölpunum, á landamærum Frakklands og Ítalíu, er hæsta fjall Vestur-Evrópu.'},
+thyskaland:{r:'V',h:'Berlín',t:'þýska',g:'evra',i:'um 84 milljónir',n:['danmork','polland','tekkland','austurriki','sviss','frakkland','luxemborg','belgia','holland'],s:'Norðursjór og Eystrasalt',f:'Þýskaland er fjölmennasta land Evrópusambandsins.'},
+holland:{r:'V',h:'Amsterdam (ríkisstjórnin situr í Haag)',t:'hollenska',g:'evra',i:'um 18 milljónir',n:['thyskaland','belgia'],s:'Norðursjór',f:'Um fjórðungur Hollands liggur undir sjávarmáli og er varinn með flóðgörðum.'},
+belgia:{r:'V',h:'Brussel',t:'hollenska, franska og þýska',g:'evra',i:'um 11,8 milljónir',n:['holland','thyskaland','luxemborg','frakkland'],s:'Norðursjór',f:'Í Brussel eru höfuðstöðvar Evrópusambandsins og NATO.'},
+luxemborg:{r:'V',h:'Lúxemborg',t:'lúxemborgíska, franska og þýska',g:'evra',i:'um 670 þúsund',n:['belgia','thyskaland','frakkland'],s:'Engin – landlukt',f:'Lúxemborg er eina stórhertogadæmi heims.'},
+sviss:{r:'V',h:'Bern',t:'þýska, franska, ítalska og retórómanska',g:'svissneskur franki',i:'um 9 milljónir',n:['thyskaland','frakkland','italia','austurriki','liechtenstein'],s:'Engin – landlukt',f:'Sviss er þekkt fyrir hlutleysi og er hvorki í ESB né EES.'},
+austurriki:{r:'V',h:'Vín',t:'þýska',g:'evra',i:'um 9,2 milljónir',n:['thyskaland','tekkland','slovakia','ungverjaland','slovenia','italia','sviss','liechtenstein'],s:'Engin – landlukt',f:'Tónskáldið Mozart fæddist í Salzburg í Austurríki.'},
+liechtenstein:{r:'V',h:'Vaduz',t:'þýska',g:'svissneskur franki',i:'um 40 þúsund',n:['sviss','austurriki'],s:'Engin – landlukt',f:'Liechtenstein er í EES eins og Ísland og Noregur.'},
+monako:{r:'V',h:'Mónakó',t:'franska',g:'evra',i:'um 38 þúsund',n:['frakkland'],s:'Miðjarðarhaf',f:'Mónakó er þéttbýlasta land heims. Þar er ekinn Formúlu 1-kappakstur um götur borgarinnar.'},
+polland:{r:'A',h:'Varsjá',t:'pólska',g:'zloty',i:'um 37 milljónir',n:['thyskaland','tekkland','slovakia','ukraina','hvitarussland','lithaen','russland'],s:'Eystrasalt',f:'Pólverjar eru fjölmennasti hópur innflytjenda á Íslandi.'},
+tekkland:{r:'A',h:'Prag',t:'tékkneska',g:'tékknesk króna',i:'um 10,9 milljónir',n:['thyskaland','polland','slovakia','austurriki'],s:'Engin – landlukt',f:'Tékkland og Slóvakía voru eitt land, Tékkóslóvakía, til ársins 1993.'},
+slovakia:{r:'A',h:'Bratislava',t:'slóvakíska',g:'evra',i:'um 5,4 milljónir',n:['tekkland','polland','ukraina','ungverjaland','austurriki'],s:'Engin – landlukt',f:'Bratislava er eina höfuðborg heims sem á landamæri að tveimur öðrum ríkjum.'},
+ungverjaland:{r:'A',h:'Búdapest',t:'ungverska',g:'forinta',i:'um 9,6 milljónir',n:['slovakia','ukraina','rumenia','serbia','kroatia','slovenia','austurriki'],s:'Engin – landlukt',f:'Balatonvatn er stærsta stöðuvatn Mið-Evrópu.'},
+rumenia:{r:'A',h:'Búkarest',t:'rúmenska',g:'rúmenskt lei',i:'um 19 milljónir',n:['ukraina','moldova','bulgaria','serbia','ungverjaland'],s:'Svartahaf',f:'Karpatafjöll liggja í boga í gegnum landið.'},
+bulgaria:{r:'A',h:'Sófía',t:'búlgarska',g:'evra (frá 2026)',i:'um 6,4 milljónir',n:['rumenia','serbia','nmakedonia','grikkland'],s:'Svartahaf',f:'Í Búlgaríu er skrifað með kýrillísku letri.'},
+moldova:{r:'A',h:'Kisínev',t:'rúmenska',g:'moldóvskt lei',i:'um 2,5 milljónir',n:['rumenia','ukraina'],s:'Engin – landlukt',f:'Í Moldóvu er mikil vínrækt.'},
+ukraina:{r:'A',h:'Kænugarður',t:'úkraínska',g:'hryvnia',i:'yfir 30 milljónir',n:['russland','hvitarussland','polland','slovakia','ungverjaland','rumenia','moldova'],s:'Svartahaf og Asovshaf',f:'Úkraína er næststærsta land Evrópu að flatarmáli.'},
+hvitarussland:{r:'A',h:'Minsk',t:'hvítrússneska og rússneska',g:'hvítrússnesk rúbla',i:'um 9,1 milljón',n:['russland','ukraina','polland','lithaen','lettland'],s:'Engin – landlukt',f:'Stór hluti landsins er skógi vaxinn.'},
+russland:{r:'A',h:'Moskva',t:'rússneska',g:'rússnesk rúbla',i:'um 145 milljónir',n:['noregur','finnland','eistland','lettland','lithaen','polland','hvitarussland','ukraina'],s:'Eystrasalt, Svartahaf og Norður-Íshaf',f:'Rússland er stærsta land heims að flatarmáli. Volga, lengsta fljót Evrópu, rennur um Rússland.'},
+portugal:{r:'S',h:'Lissabon',t:'portúgalska',g:'evra',i:'um 10,6 milljónir',n:['spann'],s:'Atlantshaf',f:'Portúgalskir landkönnuðir sigldu um heimshöfin á 15. og 16. öld.'},
+spann:{r:'S',h:'Madríd',t:'spænska',g:'evra',i:'um 49 milljónir',n:['portugal','frakkland','andorra'],s:'Atlantshaf og Miðjarðarhaf',f:'Kanaríeyjar, þar á meðal Tenerife, tilheyra Spáni þótt þær séu úti fyrir strönd Afríku.'},
+andorra:{r:'S',h:'Andorra la Vella',t:'katalónska',g:'evra',i:'um 85 þúsund',n:['frakkland','spann'],s:'Engin – landlukt',f:'Andorra er hátt uppi í Pýreneafjöllum og þar eru vinsæl skíðasvæði.'},
+italia:{r:'S',h:'Róm',t:'ítalska',g:'evra',i:'um 59 milljónir',n:['frakkland','sviss','austurriki','slovenia','sanmarino','vatikanid'],s:'Miðjarðarhaf',f:'Ítalía er á Appennínaskaga, sem er í laginu eins og stígvél.'},
+sanmarino:{r:'S',h:'San Marínó',t:'ítalska',g:'evra',i:'um 34 þúsund',n:['italia'],s:'Engin – landlukt',f:'San Marínó er eitt elsta lýðveldi heims.'},
+vatikanid:{r:'S',h:'Vatíkanið',t:'ítalska og latína',g:'evra',i:'innan við þúsund',n:['italia'],s:'Engin – landlukt',f:'Vatíkanið er minnsta ríki heims og þar býr páfinn.'},
+malta:{r:'S',h:'Valletta',t:'maltneska og enska',g:'evra',i:'um 550 þúsund',n:[],s:'Eyjar í Miðjarðarhafi',f:'Malta er minnsta ríki Evrópusambandsins.'},
+kypur:{r:'S',h:'Nikósía',t:'gríska',g:'evra',i:'um 1 milljón',n:[],s:'Eyja í Miðjarðarhafi',f:'Kýpur er þriðja stærsta eyja Miðjarðarhafsins.'},
+slovenia:{r:'S',h:'Ljúbljana',t:'slóvenska',g:'evra',i:'um 2,1 milljón',n:['italia','austurriki','ungverjaland','kroatia'],s:'Stutt strönd við Adríahaf',f:'Slóvenía var hluti af Júgóslavíu til ársins 1991.'},
+kroatia:{r:'S',h:'Zagreb',t:'króatíska',g:'evra',i:'um 3,8 milljónir',n:['slovenia','ungverjaland','serbia','bosnia','svartfjallaland'],s:'Adríahaf',f:'Króatía á yfir þúsund eyjar.'},
+bosnia:{r:'S',h:'Sarajevó',t:'bosníska, króatíska og serbneska',g:'skiptanlegt mark',i:'um 3,2 milljónir',n:['kroatia','serbia','svartfjallaland'],s:'Um 20 km strönd við Adríahaf',f:'Vetrarólympíuleikarnir 1984 voru haldnir í Sarajevó.'},
+serbia:{r:'S',h:'Belgrad',t:'serbneska',g:'serbneskur dínar',i:'um 6,6 milljónir',n:['ungverjaland','rumenia','bulgaria','nmakedonia','kosovo','svartfjallaland','bosnia','kroatia'],s:'Engin – landlukt',f:'Í Belgrad renna fljótin Dóná og Sava saman.'},
+svartfjallaland:{r:'S',h:'Podgorica',t:'svartfellska',g:'evra',i:'um 620 þúsund',n:['kroatia','bosnia','serbia','kosovo','albania'],s:'Adríahaf',f:'Nafnið vísar til dökkra, skógi vaxinna fjalla landsins.'},
+kosovo:{r:'S',h:'Pristína',t:'albanska og serbneska',g:'evra',i:'um 1,6 milljónir',n:['serbia','svartfjallaland','albania','nmakedonia'],s:'Engin – landlukt',f:'Kósovó lýsti yfir sjálfstæði árið 2008 og er eitt yngsta ríki Evrópu.'},
+albania:{r:'S',h:'Tírana',t:'albanska',g:'lek',i:'um 2,4 milljónir',n:['svartfjallaland','kosovo','nmakedonia','grikkland'],s:'Adríahaf og Jónahaf',f:'Á albönsku heitir landið Shqipëria, sem er oft þýtt „land arnanna“.'},
+nmakedonia:{r:'S',h:'Skopje',t:'makedónska og albanska',g:'makedónskur dínar',i:'um 1,8 milljónir',n:['serbia','kosovo','albania','grikkland','bulgaria'],s:'Engin – landlukt',f:'Ohrid-vatn er eitt elsta stöðuvatn Evrópu.'},
+grikkland:{r:'S',h:'Aþena',t:'gríska',g:'evra',i:'um 10,4 milljónir',n:['albania','nmakedonia','bulgaria'],s:'Eyjahaf, Jónahaf og Miðjarðarhaf',f:'Ólympíuleikarnir eiga uppruna sinn í Grikklandi til forna.'}
+};
+const REG={N:'Norður-Evrópa',V:'Vestur-Evrópa',A:'Austur-Evrópa',S:'Suður-Evrópa'};
+
+/* ======= TEXTAVINNSLA ======= */
+const norm=s=>s.normalize('NFC').toLowerCase().replace(/[‐-—-]/g,' ').replace(/[.,!?„“"'´`()]/g,'').replace(/\s+/g,' ').trim();
+const fold=s=>norm(s).replace(/æ/g,'ae').replace(/ð/g,'d').replace(/þ/g,'th').replace(/ø/g,'o').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+const FORMS={};for(const id in E)FORMS[id]=E[id].map(s=>({n:norm(s),f:fold(s)}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nm=id=>E[id]?E[id][0]:id;
+
+function match(input,q){
+  const n=norm(input),f=fold(input);
+  if(!n)return{k:'empty'};
+  if(HINT[f])return{k:'hint',msg:HINT[f]};
+  const ans=Object.keys(q.a).filter(id=>q.a[id]>0&&E[id]);
+  for(const id of ans)if(FORMS[id].some(x=>x.n===n))return{k:'ok',id,exact:true};
+  for(const id of ans)if(FORMS[id].some(x=>x.f===f))return{k:'ok',id,exact:false};
+  const others=Object.keys(E).filter(id=>!ans.includes(id));
+  for(const id of others)if(FORMS[id].some(x=>x.n===n||x.f===f))return{k:'wrong',id};
+  const t=f.length<5?0:f.length<9?1:2;
+  const best=ids=>{let d=99,hit=[];for(const id of ids){const m=Math.min(...FORMS[id].map(x=>lev(x.f,f)));if(m<d){d=m;hit=[id]}else if(m===d)hit.push(id)}return{d,hit}};
+  const A=best(ans),G=best(others);
+  if(A.d<=t&&A.d<G.d&&A.hit.length===1)return{k:'ok',id:A.hit[0],exact:false};
+  if(G.d<=t&&G.d<A.d&&G.hit.length===1)return{k:'wrong',id:G.hit[0]};
+  return{k:'unknown'};
+}
+
+/* ======= LEIKUR ======= */
+const $=id=>document.getElementById(id);
+const show=s=>{for(const x of['start','play','end','bank','learn'])$(x).hidden=x!==s;window.scrollTo(0,0)};
+let round=[],idx=0,score=0,results=[],secs=40,timer=null,tEnd=0,locked=false;
+
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function pick(daily){
+  let r=Math.random;
+  if(daily){const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();let h=0;for(const c of k)h=Math.imul(h^c.charCodeAt(0),16777619);r=rng(h)}
+  const ix=SPURNINGAR.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}
+  return ix.slice(0,7);
+}
+function start(){
+  secs=+document.querySelector('input[name=t]:checked').value;
+  round=pick(document.querySelector('input[name=m]:checked').value==='dagur');
+  idx=0;score=0;results=[];show('play');ask();
+}
+function ask(){
+  const q=SPURNINGAR[round[idx]];locked=false;
+  $('qn').textContent='Spurning '+(idx+1)+' af 7';$('score').textContent=score;
+  $('prompt').textContent=q.q;$('ans').value='';$('ans').disabled=false;$('submit').disabled=false;
+  $('msg').textContent='';$('msg').className='msg';$('reveal').hidden=true;$('f').hidden=false;
+  $('ans').focus();tEnd=performance.now()+secs*1000;clearInterval(timer);timer=setInterval(tick,100);tick();
+}
+function tick(){
+  const left=Math.max(0,tEnd-performance.now());$('bar').style.width=(left/(secs*10))+'%';
+  if(left<=0)finish({k:'timeout'},'');
+}
+function submit(e){
+  e.preventDefault();if(locked)return;
+  const q=SPURNINGAR[round[idx]],raw=$('ans').value,m=match(raw,q);
+  if(m.k==='empty')return;
+  if(m.k==='hint'||m.k==='unknown'){
+    const el=$('msg');el.className='msg bad';
+    el.textContent=m.k==='hint'?m.msg:'Ég þekki ekki „'+raw.trim()+'“. Athugaðu stafsetninguna og reyndu aftur.';
+    el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');$('ans').select();return;
+  }
+  finish(m,raw);
+}
+function finish(m,raw){
+  if(locked)return;locked=true;clearInterval(timer);
+  const q=SPURNINGAR[round[idx]];$('f').hidden=true;$('msg').textContent='';
+  let head,note='',tier=0,cls='no';
+  if(m.k==='ok'){tier=q.a[m.id];const T=TIERS[tier];score+=T.p;cls='ok';
+    head='Rétt! '+nm(m.id)+' · +'+T.p+' stig · '+T.n;
+    if(!m.exact)note='Rétt stafsett: '+nm(m.id)+'. ';
+    if(q.f&&q.f[m.id])note+=q.f[m.id];
+  }else if(m.k==='wrong'){head='„'+nm(m.id)+'“ er ekki rétt svar hér. 0 stig.';note=(q.v&&q.v[m.id])||''}
+  else{head='Tíminn rann út! 0 stig.'}
+  results.push({q:q.q,ans:m.id?nm(m.id):(raw.trim()||'–'),tier,ok:m.k==='ok'});
+  $('score').textContent=score;
+  $('resHead').textContent=head;$('resHead').className='res '+cls;$('resNote').textContent=note;
+  $('meter').innerHTML=TIERS.slice(1).map((T,i)=>'<div title="'+T.n+'" style="background:'+T.c+'" class="'+(i+1===tier?'on':'')+'"></div>').join('');
+  $('readMore').innerHTML=m.id&&LAND[m.id]?'<button class="ghost" data-land="'+m.id+'">Lesa um '+esc(nm(m.id))+' í lærdómsham</button>':'';
+  $('next').textContent=idx===6?'Sjá niðurstöður':'Næsta spurning';
+  $('reveal').hidden=false;$('next').focus();
+}
+function tierRows(q,mine){
+  let h='';
+  for(let t=1;t<=6;t++){
+    const ids=Object.keys(q.a).filter(id=>q.a[id]===t&&E[id]);if(!ids.length)continue;const T=TIERS[t];
+    h+='<div class="tier"><span class="tag" style="background:'+T.c+';color:'+T.t+'">'+T.n+' · '+T.p+'</span><div class="chips">'+
+      ids.map(id=>'<span class="chip'+(id===mine?' me':'')+'">'+esc(nm(id))+'</span>').join('')+'</div></div>';
+  }
+  return h;
+}
+function next(){if(idx<6){idx++;ask()}else end()}
+function end(){
+  show('end');$('total').textContent=score;
+  $('verdict').textContent=score>=450?'Landkönnuður! Þú fórst alla leið upp á tind.':score>=300?'Flottur leiðangur – þú þekkir Evrópu vel!':score>=150?'Góð ferð – prófaðu að hugsa út fyrir augljósu svörin.':'Æfingin skapar meistarann. Reyndu aftur!';
+  $('sum').innerHTML=results.map(r=>{const T=TIERS[r.tier];return '<tr><td data-l="Spurning">'+esc(r.q)+'</td><td data-l="Þitt svar">'+esc(r.ans)+'</td><td data-l="Þrep">'+(r.ok?'<span class="tag" style="background:'+T.c+';color:'+T.t+'">'+T.n+'</span>':'–')+'</td><td class="n" data-l="Stig">'+(r.ok?T.p:0)+'</td></tr>'}).join('');
+}
+let reg='',back='start';
+function learn(from){back=from||'start';show('learn');$('landCard').hidden=true;$('learnList').hidden=false;renderLands()}
+function renderLands(){
+  const qs=fold($('search').value);
+  $('regions').innerHTML=[['','Öll lönd']].concat(Object.entries(REG)).map(([k,v])=>'<label><input type="radio" name="rg" value="'+k+'"'+(k===reg?' checked':'')+'><span>'+v+'</span></label>').join('');
+  const ids=Object.keys(LAND).filter(id=>(!reg||LAND[id].r===reg)&&(!qs||FORMS[id].some(x=>x.f.includes(qs)))).sort((a,b)=>nm(a).localeCompare(nm(b),'is'));
+  $('lands').innerHTML=ids.length?ids.map(id=>'<button data-land="'+id+'">'+esc(nm(id))+'</button>').join(''):'<p class="small">Ekkert land fannst.</p>';
+}
+function landCard(id){
+  const L=LAND[id];if(!L)return;
+  if($('learn').hidden){back=$('play').hidden?'start':'play';show('learn')}
+  $('learnList').hidden=true;const c=$('landCard');c.hidden=false;
+  const nb=L.n.length?L.n.map(x=>'<button class="nb" data-land="'+x+'">'+esc(nm(x))+'</button>').join(' '):'Engin – eyríki';
+  c.innerHTML='<span class="rg">'+REG[L.r]+'</span><h2 style="margin-top:8px">'+esc(nm(id))+'</h2><dl class="facts">'+
+    '<dt>Höfuðborg</dt><dd>'+esc(L.h)+'</dd><dt>Tungumál</dt><dd>'+esc(L.t)+'</dd><dt>Gjaldmiðill</dt><dd>'+esc(L.g)+'</dd>'+
+    '<dt>Íbúar</dt><dd>'+esc(L.i)+'</dd><dt>Strönd</dt><dd>'+esc(L.s)+'</dd><dt>Nágrannalönd í Evrópu</dt><dd style="display:flex;flex-wrap:wrap;gap:6px">'+nb+'</dd></dl>'+
+    '<div class="fun"><b>Vissir þú?</b> '+esc(L.f)+'</div><div class="row"><button class="ghost" id="toList">Öll lönd</button></div>';
+  window.scrollTo(0,0);
+}
+function bank(){
+  show('bank');
+  $('bankList').innerHTML=SPURNINGAR.map((q,i)=>'<div class="bankq"><h3>'+(i+1)+'. '+esc(q.q)+'</h3><div class="tiers">'+tierRows(q,null)+'</div></div>').join('');
+}
+$('legend').innerHTML=TIERS.slice(1).map(T=>'<li><i class="sw" style="background:'+T.c+'"></i><b>'+T.n+'</b><span>'+T.p+' stig</span></li>').join('');
+$('bands').innerHTML=TIERS.slice(1).map((T,i)=>'<rect x="0" y="'+(250-(i+1)*38.5)+'" width="400" height="39" fill="'+T.c+'"/>').join('');
+$('go').addEventListener('click',start);$('again').addEventListener('click',start);
+$('home').addEventListener('click',()=>show('start'));$('bankBack').addEventListener('click',()=>{location.hash='';show('start')});
+$('showLearn').addEventListener('click',()=>learn('start'));
+$('learnBack').addEventListener('click',()=>{if(back==='play'&&!$('reveal').hidden){show('play')}else show('start')});
+$('search').addEventListener('input',renderLands);
+$('regions').addEventListener('change',e=>{reg=e.target.value;renderLands()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-land]');if(b)landCard(b.dataset.land);if(e.target.id==='toList'){$('landCard').hidden=true;$('learnList').hidden=false;renderLands()}});
+const route=()=>{if(location.hash==='#kennari')bank()};window.addEventListener('hashchange',route);route();
+$('f').addEventListener('submit',submit);$('next').addEventListener('click',next);
+}
+</script>
+</body>
+</html>
