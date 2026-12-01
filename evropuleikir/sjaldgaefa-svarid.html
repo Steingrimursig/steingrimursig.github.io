@@ -76,6 +76,7 @@ a{color:var(--acc)}
 .facts{display:grid;grid-template-columns:10em minmax(0,1fr);gap:10px 16px;margin:16px 0 0}
 .facts dt{color:var(--mute);font-weight:600}.facts dd{margin:0}
 .fun{margin-top:18px;padding:14px 16px;border-left:5px solid var(--acc);background:var(--bg);border-radius:8px}
+.wiki{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:12px;background:var(--acc);color:#fff;font-weight:800;text-decoration:none}
 .rg{display:inline-block;font-size:14px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--bg);color:var(--mute)}
 @media(max-width:560px){.facts{grid-template-columns:1fr;gap:2px}.facts dd{margin-bottom:10px}}
 [hidden]{display:none!important}
@@ -285,7 +286,7 @@ const SPURNINGAR=[
  v:{nil:'Níl er í Afríku.',amason:'Amasónfljót er í Suður-Ameríku.',mississippi:'Mississippi er í Norður-Ameríku.',thjorsa:'Þjórsá er á Íslandi – reyndu stórfljót á meginlandinu!'}},
 {q:'Nefndu land þar sem þýska er opinbert tungumál.',
  a:{thyskaland:1,austurriki:2,sviss:3,liechtenstein:5,luxemborg:5,belgia:6},
- f:{belgia:'Þýska er eitt af þremur opinberum tungumálum Belgíu.',luxemborg:'Í Lúxemborg eru lúxemborgíska, franska og þýska opinber mál.'},
+ f:{belgia:'Þýska er eitt af þremur opinberum tungumálum Belgíu.',luxemborg:'Í Lúxemborg eru lúxemborgska, franska og þýska opinber mál.'},
  v:{italia:'Þýska er opinbert mál í Suður-Týról, héraði á Ítalíu – en ekki í landinu öllu.',holland:'Í Hollandi er töluð hollenska.',danmork:'Í Danmörku er töluð danska.'}},
 {q:'Nefndu Evrópuland þar sem franska er opinbert tungumál.',
  a:{frakkland:1,belgia:3,sviss:3,luxemborg:5,monako:5},
@@ -363,7 +364,7 @@ frakkland:{r:'V',h:'París',t:'franska',g:'evra',i:'um 68 milljónir',n:['belgia
 thyskaland:{r:'V',h:'Berlín',t:'þýska',g:'evra',i:'um 84 milljónir',n:['danmork','polland','tekkland','austurriki','sviss','frakkland','luxemborg','belgia','holland'],s:'Norðursjór og Eystrasalt',f:'Þýskaland er fjölmennasta land Evrópusambandsins.'},
 holland:{r:'V',h:'Amsterdam (ríkisstjórnin situr í Haag)',t:'hollenska',g:'evra',i:'um 18 milljónir',n:['thyskaland','belgia'],s:'Norðursjór',f:'Um fjórðungur Hollands liggur undir sjávarmáli og er varinn með flóðgörðum.'},
 belgia:{r:'V',h:'Brussel',t:'hollenska, franska og þýska',g:'evra',i:'um 11,8 milljónir',n:['holland','thyskaland','luxemborg','frakkland'],s:'Norðursjór',f:'Í Brussel eru höfuðstöðvar Evrópusambandsins og NATO.'},
-luxemborg:{r:'V',h:'Lúxemborg',t:'lúxemborgíska, franska og þýska',g:'evra',i:'um 670 þúsund',n:['belgia','thyskaland','frakkland'],s:'Engin – landlukt',f:'Lúxemborg er eina stórhertogadæmi heims.'},
+luxemborg:{r:'V',h:'Lúxemborg',t:'lúxemborgska, franska og þýska',g:'evra',i:'um 670 þúsund',n:['belgia','thyskaland','frakkland'],s:'Engin – landlukt',f:'Lúxemborg er eina stórhertogadæmi heims.'},
 sviss:{r:'V',h:'Bern',t:'þýska, franska, ítalska og retórómanska',g:'svissneskur franki',i:'um 9 milljónir',n:['thyskaland','frakkland','italia','austurriki','liechtenstein'],s:'Engin – landlukt',f:'Sviss er þekkt fyrir hlutleysi og er hvorki í ESB né EES.'},
 austurriki:{r:'V',h:'Vín',t:'þýska',g:'evra',i:'um 9,2 milljónir',n:['thyskaland','tekkland','slovakia','ungverjaland','slovenia','italia','sviss','liechtenstein'],s:'Engin – landlukt',f:'Tónskáldið Mozart fæddist í Salzburg í Austurríki.'},
 liechtenstein:{r:'V',h:'Vaduz',t:'þýska',g:'svissneskur franki',i:'um 40 þúsund',n:['sviss','austurriki'],s:'Engin – landlukt',f:'Liechtenstein er í EES eins og Ísland og Noregur.'},
@@ -396,6 +397,57 @@ albania:{r:'S',h:'Tírana',t:'albanska',g:'lek',i:'um 2,4 milljónir',n:['svartf
 nmakedonia:{r:'S',h:'Skopje',t:'makedónska og albanska',g:'makedónskur dínar',i:'um 1,8 milljónir',n:['serbia','kosovo','albania','grikkland','bulgaria'],s:'Engin – landlukt',f:'Ohrid-vatn er eitt elsta stöðuvatn Evrópu.'},
 grikkland:{r:'S',h:'Aþena',t:'gríska',g:'evra',i:'um 10,4 milljónir',n:['albania','nmakedonia','bulgaria'],s:'Eyjahaf, Jónahaf og Miðjarðarhaf',f:'Ólympíuleikarnir eiga uppruna sinn í Grikklandi til forna.'}
 };
+
+/* o: orkugjafar (helstu uppsprettur rafmagns)  a: náttúruauðlindir */
+const ORKA={
+island:['Vatnsafl og jarðvarmi – nær allt rafmagn er endurnýjanlegt. Jarðvarmi hitar flest hús.','Fiskur, jarðvarmi og vatnsafl'],
+noregur:['Nær allt rafmagn kemur úr vatnsafli.','Olía, jarðgas, fiskur, skógur og vatnsafl'],
+svithjod:['Vatnsafl og kjarnorka, auk vaxandi vindorku.','Skógur (timbur), járngrýti og vatnsafl'],
+finnland:['Kjarnorka, vatnsafl, vindorka og lífmassi (viður).','Skógur (timbur og pappír) og málmar'],
+danmork:['Vindorka – yfir helmingur rafmagnsins kemur frá vindmyllum.','Frjósamt ræktarland, fiskur, olía og jarðgas í Norðursjó'],
+eistland:['Áður nær eingöngu olíuleirsteinn, nú vaxandi vind- og sólarorka.','Olíuleirsteinn, skógur og mór'],
+lettland:['Vatnsafl úr ánni Daugava, jarðgas og lífmassi.','Skógur, mór og raf'],
+lithaen:['Vind- og sólarorka, auk mikils innflutts rafmagns.','Ræktarland, skógur og raf'],
+bretland:['Jarðgas, vindorka (stór vindorkuver úti á sjó) og kjarnorka. Síðasta kolaorkuverinu var lokað árið 2024.','Olía og jarðgas í Norðursjó, kol og fiskur'],
+irland:['Jarðgas og vindorka.','Graslendi og ræktarland, mór og fiskur'],
+frakkland:['Kjarnorka – um tveir þriðju hlutar rafmagnsins.','Frjósamt ræktarland, skógur og fiskur'],
+thyskaland:['Vind- og sólarorka, kol og jarðgas. Síðustu kjarnorkuverunum var lokað árið 2023.','Kol (brúnkol), salt, timbur og ræktarland'],
+holland:['Jarðgas, vindorka úti á sjó og sólarorka.','Jarðgas og frjósamt ræktarland'],
+belgia:['Kjarnorka, jarðgas og vindorka.','Ræktarland; áður kol'],
+luxemborg:['Flytur inn mest af rafmagni sínu.','Ræktarland; áður járngrýti'],
+sviss:['Vatnsafl – um 60% – og kjarnorka.','Vatnsafl, timbur og salt'],
+austurriki:['Vatnsafl – um 60% rafmagnsins.','Vatnsafl, timbur, járngrýti og salt'],
+liechtenstein:['Flytur inn mest af rafmagni; vatnsafl og sólarorka.','Vatnsafl og ræktarland'],
+monako:['Flytur inn rafmagn frá Frakklandi.','Engar teljandi – landið byggir á ferðaþjónustu og fjármálum'],
+polland:['Kol eru enn stærsti orkugjafinn, en vind- og sólarorka vaxa hratt.','Kol, kopar, silfur og salt'],
+tekkland:['Kol og kjarnorka.','Kol, kaólín (postulínsleir) og timbur'],
+slovakia:['Kjarnorka – yfir helmingur rafmagnsins.','Brúnkol, járngrýti og timbur'],
+ungverjaland:['Kjarnorka, jarðgas og sólarorka.','Báxít, ræktarland og jarðvarmi'],
+rumenia:['Fjölbreytt: vatnsafl, kjarnorka, kol og jarðgas.','Olía, jarðgas, timbur, salt og ræktarland'],
+bulgaria:['Kjarnorka og kol.','Kol, kopar, sink og ræktarland'],
+moldova:['Flytur inn mikið af rafmagni og jarðgasi.','Frjósöm svartmold – mikil vín- og ávaxtarækt'],
+ukraina:['Kjarnorka – í Úkraínu er stærsta kjarnorkuver Evrópu – auk vatnsafls á Dnépr.','Frjósöm svartmold (mikil kornrækt), kol, járngrýti og jarðgas'],
+hvitarussland:['Jarðgas frá Rússlandi og kjarnorka.','Skógur, mór og kalísalt (notað í áburð)'],
+russland:['Jarðgas, kjarnorka og vatnsafl.','Olía, jarðgas, kol, timbur og málmar – eitt auðlindaríkasta land heims'],
+portugal:['Vindorka, vatnsafl og sólarorka – meirihlutinn endurnýjanlegur.','Korkur (um helmingur alls korks í heiminum) og fiskur'],
+spann:['Vind- og sólarorka, kjarnorka og jarðgas.','Ræktarland (ólífur, appelsínur, vín) og sólskin'],
+andorra:['Flytur inn mest frá Spáni og Frakklandi; dálítið vatnsafl.','Vatnsafl og timbur'],
+italia:['Jarðgas, vatnsafl og sólarorka. Engin kjarnorka.','Marmari, ræktarland og jarðgas'],
+sanmarino:['Flytur inn rafmagn frá Ítalíu.','Byggingasteinn'],
+vatikanid:['Fær rafmagn frá Ítalíu; sólarsellur á sumum þökum.','Engar'],
+malta:['Jarðgas og rafmagn um sæstreng frá Sikiley; vaxandi sólarorka.','Kalksteinn og salt'],
+kypur:['Olía, auk vaxandi sólarorku.','Kopar og fiskur'],
+slovenia:['Kjarnorka, vatnsafl og kol.','Timbur, brúnkol og vatnsafl'],
+kroatia:['Vatnsafl, jarðgas og hlutur í kjarnorkuveri í Slóveníu.','Skógur, fiskur og olía'],
+bosnia:['Kol og vatnsafl.','Kol, járngrýti, báxít og timbur'],
+serbia:['Kol – um tveir þriðju hlutar – og vatnsafl á Dóná.','Kol, kopar og ræktarland'],
+svartfjallaland:['Vatnsafl og kol.','Báxít, timbur og vatnsafl'],
+kosovo:['Brúnkol – nær allt rafmagn.','Brúnkol, blý og sink'],
+albania:['Vatnsafl – nær allt rafmagn.','Olía, króm og vatnsafl'],
+nmakedonia:['Kol og vatnsafl, auk innflutnings.','Kol, járngrýti og blý'],
+grikkland:['Jarðgas, sólarorka og vindorka; brúnkolum fækkar.','Báxít, marmari, ólífur og brúnkol']
+};
+const WIKI={irland:'Írska lýðveldið'};
 const REG={N:'Norður-Evrópa',V:'Vestur-Evrópa',A:'Austur-Evrópa',S:'Suður-Evrópa'};
 
 /* ======= TEXTAVINNSLA ======= */
@@ -504,14 +556,14 @@ function renderLands(){
   $('lands').innerHTML=ids.length?ids.map(id=>'<button data-land="'+id+'">'+esc(nm(id))+'</button>').join(''):'<p class="small">Ekkert land fannst.</p>';
 }
 function landCard(id){
-  const L=LAND[id];if(!L)return;
+  const L=LAND[id];if(!L)return;const O=ORKA[id]||['–','–'];
   if($('learn').hidden){back=$('play').hidden?'start':'play';show('learn')}
   $('learnList').hidden=true;const c=$('landCard');c.hidden=false;
   const nb=L.n.length?L.n.map(x=>'<button class="nb" data-land="'+x+'">'+esc(nm(x))+'</button>').join(' '):'Engin – eyríki';
-  c.innerHTML='<span class="rg">'+REG[L.r]+'</span><h2 style="margin-top:8px">'+esc(nm(id))+'</h2><dl class="facts">'+
-    '<dt>Höfuðborg</dt><dd>'+esc(L.h)+'</dd><dt>Tungumál</dt><dd>'+esc(L.t)+'</dd><dt>Gjaldmiðill</dt><dd>'+esc(L.g)+'</dd>'+
-    '<dt>Íbúar</dt><dd>'+esc(L.i)+'</dd><dt>Strönd</dt><dd>'+esc(L.s)+'</dd><dt>Nágrannalönd í Evrópu</dt><dd style="display:flex;flex-wrap:wrap;gap:6px">'+nb+'</dd></dl>'+
-    '<div class="fun"><b>Vissir þú?</b> '+esc(L.f)+'</div><div class="row"><button class="ghost" id="toList">Öll lönd</button></div>';
+  c.innerHTML='<span class="rg">'+REG[L.r]+'</span><h2 style="margin:8px 0 0">'+esc(nm(id))+'</h2><p class="sub" style="margin-top:2px">Höfuðborg: <b>'+esc(L.h)+'</b></p><dl class="facts">'+
+    '<dt>Tungumál</dt><dd>'+esc(L.t)+'</dd><dt>Gjaldmiðill</dt><dd>'+esc(L.g)+'</dd>'+
+    '<dt>Íbúar</dt><dd>'+esc(L.i)+'</dd><dt>Orkugjafar</dt><dd>'+esc(O[0])+'</dd><dt>Náttúruauðlindir</dt><dd>'+esc(O[1])+'</dd><dt>Strönd</dt><dd>'+esc(L.s)+'</dd><dt>Nágrannalönd í Evrópu</dt><dd style="display:flex;flex-wrap:wrap;gap:6px">'+nb+'</dd></dl>'+
+    '<div class="fun"><b>Vissir þú?</b> '+esc(L.f)+'</div><div class="row"><a class="wiki" href="https://is.wikipedia.org/wiki/'+encodeURIComponent((WIKI[id]||nm(id)).replace(/ /g,'_'))+'" target="_blank" rel="noopener">Lesa meira á Wikipedia ↗</a><button class="ghost" id="toList">Öll lönd</button></div>';
   window.scrollTo(0,0);
 }
 function bank(){
