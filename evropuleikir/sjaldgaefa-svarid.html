@@ -579,7 +579,7 @@ $('learnBack').addEventListener('click',()=>{if(back==='play'&&!$('reveal').hidd
 $('search').addEventListener('input',renderLands);
 $('regions').addEventListener('change',e=>{reg=e.target.value;renderLands()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-land]');if(b)landCard(b.dataset.land);if(e.target.id==='toList'){$('landCard').hidden=true;$('learnList').hidden=false;renderLands()}});
-const route=()=>{if(location.hash==='#kennari')bank()};window.addEventListener('hashchange',route);route();
+const route=()=>{const h=location.hash;if(h==='#kennari')bank();else if(h.startsWith('#land-')&&LAND[h.slice(6)]){back='start';show('learn');landCard(h.slice(6))}};window.addEventListener('hashchange',route);route();
 $('f').addEventListener('submit',submit);$('next').addEventListener('click',next);
 }
 </script>
