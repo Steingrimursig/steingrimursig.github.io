@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hópaverkefni um Evrópu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --bg:#eef1f6; --surface:#fff; --ink:#18223a; --dim:#5a6580; --line:#d6dce8;
+  --board:#1c2f5e; --chalk:#f3f1e8; --chalk-dim:#b8c2da;
+  --gold:#e0a91f; --gold-soft:#fbefd2; --ok:#2f8a55; --ok-soft:#dcf1e3; --red:#c2432f;
+  --p0:#d9653f; --p1:#6d5a8f; --p2:#2f6fb0; --p3:#c2892a; --p4:#2f8a7a;
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121829; --surface:#1b2338; --ink:#eef1f6; --dim:#a8b2c9; --line:#2f3a55;
+  --gold-soft:#3a2f14; --ok:#6fd394; --ok-soft:#183526; --red:#ff8a7c;
+  --p0:#ff8f6b; --p1:#b6a3e0; --p2:#79b4e0; --p3:#f2c35a; --p4:#6fd3c0; color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.inner{max-width:980px;margin:0 auto}
+header.hero{background:var(--board);color:var(--chalk);padding-block:26px 22px;
+  background-image:radial-gradient(ellipse at 85% 0%,#2c4785,var(--board) 70%)}
+.hero small{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--chalk-dim)}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,5.5vw,50px);margin:2px 0 6px;line-height:1.05}
+.hero p{margin:0;color:var(--chalk-dim);max-width:62ch}
+.hero a{color:var(--chalk)}
+.teach{background:var(--gold-soft);border-bottom:1px solid var(--gold);padding-block:8px;font-size:15px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+nav.tabs .inner{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{flex:none}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 15px}
+button:hover:not(:disabled){border-color:var(--dim)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button[aria-current="true"],button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.ghost{background:none}
+button.sm{padding:4px 11px;font-size:14px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-left:6px;vertical-align:middle}
+main{padding-block:22px 80px}
+section.step{display:flex;flex-direction:column;gap:18px}
+h2{font-family:var(--display);font-weight:600;font-size:28px;margin:0;line-height:1.15}
+h3{font-family:var(--display);font-weight:500;font-size:21px;margin:0 0 8px}
+.lead{margin:0;color:var(--dim);max-width:64ch}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:18px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:800;color:var(--dim)}
+input[type=text],input[type=url],input[type=number],textarea,select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;min-width:0}
+textarea{min-height:110px;resize:vertical}
+.members{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.proj{position:relative;text-align:left;display:flex;flex-direction:column;gap:6px;border-radius:14px;border:2px solid var(--line);border-top:6px solid var(--c);background:var(--surface);padding:14px 16px;font-weight:400}
+.proj b{font-family:var(--display);font-weight:600;font-size:20px;line-height:1.15}
+.proj .n{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.proj p{margin:0;font-size:15px;color:var(--dim)}
+.proj[aria-pressed="true"]{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent);background:var(--surface);color:var(--ink)}
+.proj[aria-pressed="true"]::after{content:"✓ Valið";position:absolute;top:10px;right:12px;font-size:13px;font-weight:800;color:var(--c)}
+.brief{border-left:6px solid var(--c);font-size:18px}
+.brief .n{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.brief h2{margin:2px 0 10px}
+.brief p{margin:0 0 10px}
+.check{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;cursor:pointer;border-radius:8px}
+.check label:hover{background:var(--bg)}
+.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--ok)}
+.check .opt{color:var(--dim);font-size:14px;font-weight:700}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.rowlist{display:flex;flex-direction:column;gap:8px}
+.r{display:grid;gap:8px;align-items:center}
+.r.task{grid-template-columns:auto 1fr 180px auto}
+.r.src{grid-template-columns:1fr 1fr 1fr auto}
+.r input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok)}
+.r.done input[type=text]{text-decoration:line-through;color:var(--dim)}
+.x{border:none;background:none;color:var(--dim);font-size:20px;padding:2px 8px}
+.x:hover{color:var(--red)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--dim);font-weight:800}
+td input{padding:7px 8px}
+td:first-child{min-width:150px}
+.tip{font-size:15px;color:var(--dim);background:var(--bg);border-radius:10px;padding:10px 12px;margin:0}
+.nav-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.status{font-size:14px;color:var(--dim)}
+.done-box{background:var(--ok-soft);border-color:var(--ok)}
+.warn{color:var(--red);font-weight:700;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.r.task{grid-template-columns:auto 1fr auto}.r.task .who{grid-column:2/3}
+  .r.src{grid-template-columns:1fr auto}.r.src input:not(:first-child){grid-column:1/2}.grid2{grid-template-columns:1fr}}
+@media print{nav.tabs,.nav-foot,.teach,.x,button{display:none!important}section.step[hidden]{display:flex!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="hero pad"><div class="inner">
+  <small>Samfélagsfræði · Evrópa</small>
+  <h1>Hópaverkefni um Evrópu</h1>
+  <p>Hópurinn velur eitt verkefni af fimm. Hér haldið þið utan um allt: verkefnalýsinguna, gátlistann, hver gerir hvað, heimildir og skil.</p>
+</div></header>
+<div class="teach pad" id="teach" hidden><div class="inner">Kennaraskoðun: ekkert vistast hér. Nemendur nota slóðina án <b>?kennari</b>.</div></div>
+
+<nav class="tabs pad" aria-label="Skref"><div class="inner" id="tabs"></div></nav>
+<main class="pad"><div class="inner" id="main"></div></main>
+
+<script src="../skil.js"></script>
+<script>
+const KENNARI=new URLSearchParams(location.search).has("kennari");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Verkefnin fimm ---------- */
+const P=[
+ {t:"Samfélagsmiðlar Balkanskaga",
+  s:"Veggspjald (og myndband) sem auglýsir skemmtilega staði á Balkanskaga.",
+  lysing:["Lönd á Balkanskaga hafa ráðið ykkur sem samfélagsmiðlastjóra. Þið eigið að búa til veggspjald sem auglýsir áhugaverða og skemmtilega staði á Balkanskaga.",
+          "Veggspjaldinu má fylgja stutt myndband, til dæmis í anda TikTok."],
+  afurd:"Veggspjald (og myndband ef þið viljið)",
+  gat:["Veggspjaldið auglýsir að minnsta kosti fimm áhugaverða staði á Balkanskaga.",
+       "Við hvern stað kemur fram í hvaða landi hann er og hvers vegna gaman er að heimsækja hann.",
+       "Kort sýnir hvar staðirnir eru.",
+       "Veggspjaldið er með grípandi fyrirsögn og myndum.",
+       "Textinn er skrifaður með okkar eigin orðum.",
+       "Heimildir eru skráðar.",
+       {t:"Stutt myndband í anda TikTok sem auglýsir staðina.",opt:1}],
+  hugmynd:"Byrjið á að finna Balkanskaga á korti og skrá hvaða lönd eru þar. Skiptið svo löndunum á milli ykkar og leitið að stöðum sem ferðamönnum þykja spennandi: náttúru, borgum, ströndum og sögufrægum byggingum."},
+ {t:"Safn í Berlín",
+  s:"Plakat sem sýnir hvernig safn um seinni heimsstyrjöldina er uppbyggt.",
+  lysing:["Þið eigið að opna safn í Berlín sem segir frá seinni heimsstyrjöldinni í texta og myndum.",
+          "Búið til plakat sem sýnir hvernig safnið ykkar er uppbyggt."],
+  afurd:"Plakat",
+  gat:["Safnið hefur nafn.",
+       "Plakatið sýnir sali eða rými safnsins, til dæmis sem teikningu af safninu ofan frá.",
+       "Hver salur hefur sitt þema, til dæmis upphaf stríðsins, helstu atburði, líf almennings og stríðslok.",
+       "Í hverjum sal er texti og myndir.",
+       "Tímalína sýnir mikilvæg ártöl.",
+       "Textinn er skrifaður með okkar eigin orðum.",
+       "Heimildir eru skráðar."],
+  hugmynd:"Ákveðið fyrst hvaða sali safnið á að hafa og í hvaða röð gestir ganga í gegnum þá. Hver í hópnum getur svo tekið að sér einn eða tvo sali."},
+ {t:"Samstarf Evrópu",
+  s:"Kynning eða veggspjald fyrir alþjóðlega nefnd í Haag.",
+  lysing:["Þið eigið að kynna samstarf Evrópuríkja fyrir alþjóðlegri nefnd í Haag í Hollandi.",
+          "Segið frá samstarfinu, til dæmis NATO, EES, ESB og fleiru. Hér má gera kynningu í Canva eða veggspjald."],
+  afurd:"Kynning í Canva eða veggspjald",
+  gat:["Sagt er frá að minnsta kosti þremur tegundum samstarfs, til dæmis ESB, EES, NATO eða Schengen.",
+       "Fyrir hvert samstarf kemur fram hvenær það hófst, hvaða lönd taka þátt og til hvers það er.",
+       "Fram kemur hvaða samstarfi Ísland tekur þátt í.",
+       "Kort eða önnur myndræn framsetning sýnir hvaða lönd eru með.",
+       "Textinn er skrifaður með okkar eigin orðum.",
+       "Heimildir eru skráðar."],
+  hugmynd:"Hvert ykkar getur tekið eitt samstarf og fundið svör við sömu spurningunum: Hvenær hófst það? Hvaða lönd eru með? Til hvers er það? Er Ísland með?"},
+ {t:"Persóna lands",
+  s:"Teiknuð persóna sem táknar land í Suður- eða Austur-Evrópu.",
+  lysing:["Veljið land í Suður- eða Austur-Evrópu og búið til persónu sem táknar landið.",
+          "Frakkland gæti til dæmis verið matgæðingur sem elskar fótbolta, heldur á sögubók og borðar smjördeigshorn (croissant). Teiknið persónuna á veggspjald."],
+  afurd:"Veggspjald með teiknaðri persónu",
+  gat:["Landið er í Suður- eða Austur-Evrópu.",
+       "Persónan er teiknuð á veggspjaldið.",
+       "Föt, hlutir og útlit persónunnar tengjast landinu, til dæmis mat, íþróttum, sögu, náttúru eða fánanum.",
+       "Stuttur texti við persónuna útskýrir hvers vegna hver hlutur var valinn.",
+       "Grunnupplýsingar um landið koma fram: höfuðborg, tungumál og íbúafjöldi.",
+       "Heimildir eru skráðar."],
+  hugmynd:"Byrjið á að safna staðreyndum um landið í gagnadálkinn. Merkið svo við hvaða staðreyndir hægt er að teikna, til dæmis þjóðarrétt, vinsæla íþrótt eða frægt mannvirki."},
+ {t:"Tölur um Evrópu",
+  s:"Upplýsingaplakat sem ber saman eitt land úr hverjum hluta Evrópu.",
+  lysing:["Veljið eitt land úr hverjum hluta Evrópu og berið þau saman.",
+          "Gerið tölulegt upplýsingaplakat þar sem eftirfarandi þættir eru bornir saman: íbúafjöldi, flatarmál, hæsta fjall, meðalhiti og fjöldi ferðamanna. Gerið þetta myndrænt og fallegt."],
+  afurd:"Upplýsingaplakat",
+  gat:["Eitt land er úr hverjum hluta Evrópu.",
+       "Allir fimm þættirnir koma fram fyrir hvert land: íbúafjöldi, flatarmál, hæsta fjall, meðalhiti og fjöldi ferðamanna.",
+       "Allar tölur hafa einingar, til dæmis km², m og °C.",
+       "Tölurnar eru sýndar myndrænt, til dæmis með súluritum, táknum eða korti.",
+       "Fyrirsögn og skýringar hjálpa lesandanum að skilja tölurnar.",
+       "Heimildir eru skráðar."],
+  hugmynd:"Fyllið fyrst út töfluna hér fyrir neðan. Þegar allar tölurnar eru komnar getið þið ákveðið hvernig best er að sýna þær á plakatinu."}
+];
+const FAERNI=[["ibuar","Íbúafjöldi"],["flatarmal","Flatarmál (km²)"],["fjall","Hæsta fjall (m)"],["hiti","Meðalhiti (°C)"],["ferd","Ferðamenn á ári"]];
+const HLUTAR=["Norður-Evrópa","Vestur-Evrópa","Suður-Evrópa","Austur-Evrópa"];
+const STEPS=["1. Hópurinn","2. Verkefnið","3. Verkaskipting","4. Heimildir og gögn","5. Skil"];
+
+/* ---------- Ástand ---------- */
+const fresh=()=>({v:1,hopur:"",med:["","","",""],val:null,gat:{},verk:[{t:"",hver:"",ok:false}],
+  heim:[{t:"",u:"",til:""}],glosur:"",tafla:HLUTAR.map(h=>({hluti:h,land:"",ibuar:"",flatarmal:"",fjall:"",hiti:"",ferd:""})),
+  afurd:"",slod:"",mat:{gerdi:"",laerdi:"",samvinna:""},lokid:false,ts:0});
+let S=fresh(), step=0;
+const KEY=()=>"evropuverkefni:"+((window.Skil&&Skil.code())||"anon");
+function loadLocal(){try{const r=localStorage.getItem(KEY());return r?JSON.parse(r):null;}catch(e){return null;}}
+
+function progress(){
+  if(S.val==null)return 0;
+  const g=P[S.val].gat, req=g.map((x,i)=>[x,i]).filter(([x])=>!x.opt);
+  const done=req.filter(([,i])=>S.gat[i]).length;
+  return Math.round(100*done/req.length);
+}
+function summary(){
+  const p=S.val!=null?P[S.val]:null, L=[];
+  L.push("Hópur: "+(S.hopur||"–"));
+  L.push("Í hópnum: "+(S.med.filter(Boolean).join(", ")||"–"));
+  L.push("Verkefni: "+(p?p.t:"ekki valið"));
+  if(p){L.push("","GÁTLISTI");p.gat.forEach((x,i)=>L.push((S.gat[i]?"[x] ":"[ ] ")+(x.t||x)));}
+  const v=S.verk.filter(x=>x.t.trim());
+  if(v.length){L.push("","VERKASKIPTING");v.forEach(x=>L.push((x.ok?"✓ ":"• ")+x.t+(x.hver?" – "+x.hver:"")));}
+  const h=S.heim.filter(x=>x.t.trim()||x.u.trim());
+  if(h.length){L.push("","HEIMILDIR");h.forEach(x=>L.push("• "+[x.t,x.u,x.til].filter(Boolean).join(" | ")));}
+  if(S.val===4){L.push("","TAFLA");S.tafla.filter(r=>r.land).forEach(r=>L.push(`${r.hluti}: ${r.land} | ${FAERNI.map(([k,n])=>n+" "+(r[k]||"–")).join(" | ")}`));}
+  if(S.glosur.trim())L.push("","GLÓSUR",S.glosur.trim());
+  if(S.slod||S.afurd)L.push("","AFURÐ: "+[S.afurd,S.slod].filter(Boolean).join(" | "));
+  L.push("","SJÁLFSMAT","Hvað ég gerði: "+(S.mat.gerdi||"–"),"Hvað ég lærði: "+(S.mat.laerdi||"–"),"Samvinnan: "+(S.mat.samvinna||"–"));
+  return L.join("\n");
+}
+let stTimer=null;
+function save(){
+  if(KENNARI)return;
+  S.ts=Date.now();
+  try{localStorage.setItem(KEY(),JSON.stringify(S));}catch(e){}
+  if(window.Skil&&Skil.configured&&Skil.code()){
+    if(S.lokid)Skil.complete({needsReview:true,data:S,summary:summary()});
+    else Skil.save(progress(),S,summary());
+  }
+}
+
+/* ---------- Teikning ---------- */
+function tabs(){
+  $("tabs").innerHTML=STEPS.map((n,i)=>`<button data-step="${i}" aria-current="${i===step}" ${i>0&&S.val==null&&!KENNARI?"disabled":""}>${n}${i===4&&S.lokid?'<span class="dot"></span>':""}</button>`).join("");
+}
+function foot(){
+  return `<div class="nav-foot">${step>0?`<button class="ghost" data-go="${step-1}">← Til baka</button>`:"<span></span>"}
+  ${step<4?`<button class="pri" data-go="${step+1}" ${S.val==null&&!KENNARI?"disabled":""}>Áfram →</button>`:""}</div>`;
+}
+const col=i=>`--c:var(--p${i})`;
+
+function render(){
+  tabs();
+  const p=S.val!=null?P[S.val]:null;
+  let h="";
+  if(step===0){
+    h=`<section class="step"><div><h2>Hópurinn</h2><p class="lead">Skrifið nafn hópsins og hverjir eru í honum. Veljið svo eitt verkefni saman.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <label class="f">Nafn hópsins<input type="text" data-k="hopur" value="${esc(S.hopur)}" placeholder="t.d. Evrópuernirnir"></label>
+      <div><div class="f" style="font-size:14px;font-weight:800;color:var(--dim);margin-bottom:4px">Í hópnum eru</div>
+      <div class="members">${S.med.map((m,i)=>`<input type="text" data-med="${i}" value="${esc(m)}" placeholder="Nafn ${i+1}" aria-label="Nafn ${i+1}">`).join("")}</div>
+      <button class="sm ghost" data-a="addMed" style="margin-top:8px">+ Bæta við nafni</button></div>
+    </div>
+    <h3 style="margin-top:6px">Veljið verkefni</h3>
+    <div class="projects">${P.map((x,i)=>`<button class="proj" style="${col(i)}" data-val="${i}" aria-pressed="${S.val===i}"><span class="n">Verkefni ${i+1}</span><b>${esc(x.t)}</b><p>${esc(x.s)}</p></button>`).join("")}</div>
+    ${S.val!=null&&Object.values(S.gat).some(Boolean)?`<p class="tip">Ef þið skiptið um verkefni hreinsast hakið í gátlistanum, en verkaskipting, heimildir og glósur haldast.</p>`:""}
+    ${foot()}</section>`;
+  }
+  else if(step===1){
+    const list=p?[[p,S.val]]:P.map((x,i)=>[x,i]);
+    h=`<section class="step">${list.map(([x,i])=>`
+     <div class="card brief" style="${col(i)}"><span class="n">Verkefni ${i+1}</span><h2>${esc(x.t)}</h2>
+      ${x.lysing.map(l=>`<p>${esc(l)}</p>`).join("")}
+      <p style="font-size:16px;color:var(--dim)"><b>Afurð:</b> ${esc(x.afurd)}</p></div>
+     <div class="card"><h3>Gátlisti: þetta þarf að vera með</h3>
+      <ul class="check">${x.gat.map((g,j)=>`<li><label><input type="checkbox" data-gat="${j}" ${p&&S.gat[j]?"checked":""} ${KENNARI?"disabled":""}><span>${esc(g.t||g)}${g.opt?' <span class="opt">(val)</span>':""}</span></label></li>`).join("")}</ul>
+      ${p?`<div style="margin-top:12px"><div class="bar"><i style="width:${progress()}%"></i></div><div class="status" id="pct" style="margin-top:4px">${progress()}% af gátlistanum klárað</div></div>`:""}
+     </div>
+     <p class="tip"><b>Ráð til að byrja:</b> ${esc(x.hugmynd)}</p>`).join("")}
+    ${foot()}</section>`;
+  }
+  else if(step===2){
+    const names=S.med.filter(Boolean);
+    h=`<section class="step"><div><h2>Verkaskipting</h2><p class="lead">Skiptið verkefninu niður í lítil verk og ákveðið hver gerir hvað. Hakið við þegar verk er búið.</p></div>
+    <div class="card"><div class="rowlist">${S.verk.map((v,i)=>`<div class="r task${v.ok?" done":""}">
+      <input type="checkbox" data-vok="${i}" ${v.ok?"checked":""} aria-label="Búið">
+      <input type="text" data-verk="${i}" data-f="t" value="${esc(v.t)}" placeholder="Verk, t.d. finna myndir af söfnum">
+      <select class="who" data-verk="${i}" data-f="hver" aria-label="Hver"><option value="">Hver?</option>${[...names,"Öll saman"].map(n=>`<option${n===v.hver?" selected":""}>${esc(n)}</option>`).join("")}</select>
+      <button class="x" data-delverk="${i}" aria-label="Eyða">×</button></div>`).join("")}</div>
+      <button class="sm" data-a="addVerk" style="margin-top:10px">+ Nýtt verk</button>
+      ${!names.length?`<p class="warn" style="margin-top:10px">Skrifið nöfnin í skrefi 1 til að geta valið hver gerir hvað.</p>`:""}</div>
+    ${foot()}</section>`;
+  }
+  else if(step===3){
+    h=`<section class="step"><div><h2>Heimildir og gögn</h2><p class="lead">Skráið allar heimildir um leið og þið notið þær. Þá er auðvelt að setja þær á afurðina í lokin.</p></div>
+    <div class="card"><h3>Heimildir</h3><div class="rowlist">${S.heim.map((x,i)=>`<div class="r src">
+      <input type="text" data-heim="${i}" data-f="t" value="${esc(x.t)}" placeholder="Heiti, t.d. Vísindavefurinn" aria-label="Heiti heimildar">
+      <input type="url" data-heim="${i}" data-f="u" value="${esc(x.u)}" placeholder="Slóð (https://…)" aria-label="Slóð">
+      <input type="text" data-heim="${i}" data-f="til" value="${esc(x.til)}" placeholder="Hvað fundum við þar?" aria-label="Hvað fundum við">
+      <button class="x" data-delheim="${i}" aria-label="Eyða">×</button></div>`).join("")}</div>
+      <button class="sm" data-a="addHeim" style="margin-top:10px">+ Ný heimild</button></div>
+    ${S.val===4?`<div class="card"><h3>Samanburðartafla</h3><p class="tip" style="margin-bottom:10px">Skrifið tölurnar með einingum. Þið getið breytt heiti hlutanna ef bókin skiptir Evrópu öðruvísi.</p>
+      <div class="tablewrap"><table><thead><tr><th>Hluti Evrópu</th><th>Land</th>${FAERNI.map(([,n])=>`<th>${n}</th>`).join("")}<th></th></tr></thead><tbody>
+      ${S.tafla.map((r,i)=>`<tr><td><input type="text" data-tafla="${i}" data-f="hluti" value="${esc(r.hluti)}" aria-label="Hluti Evrópu"></td><td><input type="text" data-tafla="${i}" data-f="land" value="${esc(r.land)}" aria-label="Land"></td>
+       ${FAERNI.map(([k,n])=>`<td><input type="text" data-tafla="${i}" data-f="${k}" value="${esc(r[k])}" aria-label="${n}"></td>`).join("")}<td><button class="x" data-deltafla="${i}" aria-label="Eyða línu">×</button></td></tr>`).join("")}
+      </tbody></table></div><button class="sm" data-a="addTafla" style="margin-top:10px">+ Ný lína</button></div>`:""}
+    <div class="card"><label class="f">Glósur og hugmyndir<textarea data-k="glosur" placeholder="Staðreyndir, hugmyndir að myndum, texti sem á að fara á afurðina …">${esc(S.glosur)}</textarea></label></div>
+    ${foot()}</section>`;
+  }
+  else{
+    const pct=progress();
+    h=`<section class="step"><div><h2>Skil</h2><p class="lead">Segið hvar afurðin er og svarið sjálfsmatinu. Hver og einn svarar sjálfsmatinu fyrir sig.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <label class="f">Hvar er afurðin?<input type="text" data-k="afurd" value="${esc(S.afurd)}" placeholder="t.d. veggspjald á vegg í stofunni eða kynning í Canva"></label>
+      <label class="f">Slóð á afurðina (ef hún er á netinu)<input type="url" data-k="slod" value="${esc(S.slod)}" placeholder="https://www.canva.com/…"></label>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px"><h3 style="margin:0">Sjálfsmat</h3>
+      <label class="f">Hvað gerði ég í verkefninu?<textarea data-mat="gerdi">${esc(S.mat.gerdi)}</textarea></label>
+      <label class="f">Hvað lærði ég um Evrópu?<textarea data-mat="laerdi">${esc(S.mat.laerdi)}</textarea></label>
+      <label class="f">Hvað gekk vel í samvinnunni og hvað hefði mátt ganga betur?<textarea data-mat="samvinna">${esc(S.mat.samvinna)}</textarea></label>
+    </div>
+    <div class="card ${S.lokid?"done-box":""}">
+      ${S.lokid?`<h3>Verkefninu hefur verið skilað ✓</h3><p style="margin:0 0 10px">Kennarinn sér svörin ykkar. Þið getið enn lagað og breytt, það uppfærist sjálfkrafa.</p><button data-a="unlock">Opna aftur</button>`
+      :`<h3>Tilbúin að skila?</h3><p style="margin:0 0 10px">Gátlistinn er ${pct}% kláraður.</p>
+        ${pct<100?`<p class="warn">Ekki er búið að haka við allt í gátlistanum. Farið yfir hann áður en þið skilið.</p>`:""}
+        <button class="pri" data-a="skila" ${KENNARI?"disabled":""}>Skila verkefninu</button>`}
+    </div>
+    <button class="ghost sm" data-a="print" style="align-self:flex-start">🖨️ Prenta yfirlit</button>
+    ${foot()}</section>`;
+  }
+  $("main").innerHTML=h;
+}
+
+/* ---------- Atburðir ---------- */
+function go(i){step=i;render();window.scrollTo({top:0,behavior:"smooth"});}
+document.addEventListener("click",e=>{
+  const t=e.target;
+  const sb=t.closest("[data-step]");if(sb&&!sb.disabled){go(+sb.dataset.step);return;}
+  const g=t.closest("[data-go]");if(g&&!g.disabled){go(+g.dataset.go);return;}
+  const v=t.closest("[data-val]");if(v){const n=+v.dataset.val;if(S.val!==n){S.val=n;S.gat={};}save();render();return;}
+  const d1=t.closest("[data-delverk]");if(d1){S.verk.splice(+d1.dataset.delverk,1);if(!S.verk.length)S.verk.push({t:"",hver:"",ok:false});save();render();return;}
+  const d2=t.closest("[data-delheim]");if(d2){S.heim.splice(+d2.dataset.delheim,1);if(!S.heim.length)S.heim.push({t:"",u:"",til:""});save();render();return;}
+  const d3=t.closest("[data-deltafla]");if(d3){S.tafla.splice(+d3.dataset.deltafla,1);save();render();return;}
+  const a=t.closest("[data-a]");if(!a)return;
+  switch(a.dataset.a){
+    case "addMed":S.med.push("");break;
+    case "addVerk":S.verk.push({t:"",hver:"",ok:false});break;
+    case "addHeim":S.heim.push({t:"",u:"",til:""});break;
+    case "addTafla":S.tafla.push({hluti:"",land:"",ibuar:"",flatarmal:"",fjall:"",hiti:"",ferd:""});break;
+    case "skila":S.lokid=true;break;
+    case "unlock":S.lokid=false;break;
+    case "print":window.print();return;
+  }
+  save();render();
+  if(a.dataset.a.startsWith("add")){const ins=$("main").querySelectorAll(".rowlist .r, .members input, tbody tr");const last=ins[ins.length-1];const f=last&&(last.matches("input")?last:last.querySelector('input[type=text]'));if(f)f.focus();}
+});
+document.addEventListener("input",e=>{
+  const t=e.target,ds=t.dataset;
+  if(ds.k)S[ds.k]=t.value;
+  else if(ds.med!=null)S.med[+ds.med]=t.value;
+  else if(ds.verk!=null)S.verk[+ds.verk][ds.f]=t.value;
+  else if(ds.heim!=null)S.heim[+ds.heim][ds.f]=t.value;
+  else if(ds.tafla!=null)S.tafla[+ds.tafla][ds.f]=t.value;
+  else if(ds.mat)S.mat[ds.mat]=t.value;
+  else return;
+  save();
+});
+document.addEventListener("change",e=>{
+  const t=e.target,ds=t.dataset;
+  if(ds.gat!=null){S.gat[+ds.gat]=t.checked;save();const p=progress();const el=$("pct");if(el){el.textContent=p+"% af gátlistanum klárað";el.previousElementSibling.firstElementChild.style.width=p+"%";}return;}
+  if(ds.vok!=null){S.verk[+ds.vok].ok=t.checked;save();t.closest(".r").classList.toggle("done",t.checked);return;}
+  if(ds.verk!=null&&ds.f==="hver"){S.verk[+ds.verk].hver=t.value;save();return;}
+  if(ds.med!=null&&step===0){/* nöfn uppfærast í vali í skrefi 3 næst þegar það er teiknað */}
+});
+
+/* ---------- Ræsing ---------- */
+(async()=>{
+  if(KENNARI){$("teach").hidden=false;render();return;}
+  render();
+  let rec=null;
+  if(window.Skil){try{rec=await Skil.init({slug:"evropuverkefni",title:"Hópaverkefni um Evrópu",subject:"Samfélagsfræði",required:false});}catch(e){}}
+  const local=loadLocal();
+  const srv=rec&&(rec.data&&rec.data.v?rec.data:(rec.submission&&rec.submission.data&&rec.submission.data.v?rec.submission.data:null));
+  const best=[srv,local].filter(Boolean).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+  if(best)S=Object.assign(fresh(),best);
+  render();
+})();
+</script>
+</body>
+</html>
