@@ -483,7 +483,7 @@ document.addEventListener("submit",async e=>{
   if(KENNARI){$("teach").hidden=false;render();ovStart();return;}
   render();
   let rec=null;
-  if(window.Skil){try{rec=await Skil.init({slug:"evropuverkefni",title:"Hópaverkefni um Evrópu",subject:"Samfélagsfræði",required:false});}catch(e){}}
+  if(window.Skil){try{rec=await Skil.init({slug:"evropuverkefni",title:"Hópaverkefni um Evrópu",subject:"Samfélagsfræði",required:true});}catch(e){}}
   const local=loadLocal();
   const srv=rec&&(rec.data&&rec.data.v?rec.data:(rec.submission&&rec.submission.data&&rec.submission.data.v?rec.submission.data:null));
   const best=[srv,local].filter(Boolean).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
