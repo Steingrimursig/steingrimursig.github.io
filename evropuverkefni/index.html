@@ -67,7 +67,7 @@ textarea{min-height:110px;resize:vertical}
 .check label{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;cursor:pointer;border-radius:8px}
 .check label:hover{background:var(--bg)}
 .check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--ok)}
-.check .opt{color:var(--dim);font-size:14px;font-weight:700}
+.opt{color:var(--dim);font-size:14px;font-weight:700}
 .bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
 .rowlist{display:flex;flex-direction:column;gap:8px}
@@ -90,6 +90,25 @@ td:first-child{min-width:150px}
 .done-box{background:var(--ok-soft);border-color:var(--ok)}
 .warn{color:var(--red);font-weight:700;font-size:15px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ov-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.grp{background:var(--surface);border:1.5px solid var(--line);border-left:6px solid var(--c,var(--line));border-radius:14px;padding:14px 16px}
+.grp summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.grp summary::-webkit-details-marker{display:none}
+.grp .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.grp .top b{font-family:var(--display);font-weight:600;font-size:21px}
+.grp .pn{font-size:13px;font-weight:800;color:var(--c,var(--dim))}
+.grp .pct{margin-left:auto;font-weight:800;font-size:15px}
+.grp .bar{height:14px}
+.chip{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--bg);border:1.5px solid var(--line);margin:0 4px 4px 0}
+.chip.in{border-color:var(--ok);background:var(--ok-soft)}
+.chip.lok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.grp .sub{font-size:14px;color:var(--dim)}
+.grp .more{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:15px}
+.grp .more ul{margin:4px 0 0;padding-left:0;list-style:none}
+.grp .more li{padding:2px 0}
+.login{max-width:380px;display:flex;flex-direction:column;gap:10px}
+.login input{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px}
+@media (max-width:640px){.grp .more{grid-template-columns:1fr}}
 @media (max-width:640px){.r.task{grid-template-columns:auto 1fr auto}.r.task .who{grid-column:2/3}
   .r.src{grid-template-columns:1fr auto}.r.src input:not(:first-child){grid-column:1/2}.grid2{grid-template-columns:1fr}}
 @media print{nav.tabs,.nav-foot,.teach,.x,button{display:none!important}section.step[hidden]{display:flex!important}body{background:#fff}}
@@ -101,7 +120,7 @@ td:first-child{min-width:150px}
   <h1>Hópaverkefni um Evrópu</h1>
   <p>Hópurinn velur eitt verkefni af fimm. Hér haldið þið utan um allt: verkefnalýsinguna, gátlistann, hver gerir hvað, heimildir og skil.</p>
 </div></header>
-<div class="teach pad" id="teach" hidden><div class="inner">Kennaraskoðun: ekkert vistast hér. Nemendur nota slóðina án <b>?kennari</b>.</div></div>
+<div class="teach pad" id="teach" hidden><div class="inner">Kennaraskoðun: hér sérðu stöðu hópanna og getur skoðað öll verkefnin. Nemendur nota slóðina án <b>?kennari</b>.</div></div>
 
 <nav class="tabs pad" aria-label="Skref"><div class="inner" id="tabs"></div></nav>
 <main class="pad"><div class="inner" id="main"></div></main>
@@ -185,7 +204,7 @@ const STEPS=["1. Hópurinn","2. Verkefnið","3. Verkaskipting","4. Heimildir og 
 const fresh=()=>({v:1,hopur:"",med:["","","",""],val:null,gat:{},verk:[{t:"",hver:"",ok:false}],
   heim:[{t:"",u:"",til:""}],glosur:"",tafla:HLUTAR.map(h=>({hluti:h,land:"",ibuar:"",flatarmal:"",fjall:"",hiti:"",ferd:""})),
   afurd:"",slod:"",mat:{gerdi:"",laerdi:"",samvinna:""},lokid:false,ts:0});
-let S=fresh(), step=0;
+let S=fresh(), step=KENNARI?-1:0;
 const KEY=()=>"evropuverkefni:"+((window.Skil&&Skil.code())||"anon");
 function loadLocal(){try{const r=localStorage.getItem(KEY());return r?JSON.parse(r):null;}catch(e){return null;}}
 
@@ -224,7 +243,7 @@ function save(){
 
 /* ---------- Teikning ---------- */
 function tabs(){
-  $("tabs").innerHTML=STEPS.map((n,i)=>`<button data-step="${i}" aria-current="${i===step}" ${i>0&&S.val==null&&!KENNARI?"disabled":""}>${n}${i===4&&S.lokid?'<span class="dot"></span>':""}</button>`).join("");
+  $("tabs").innerHTML=(KENNARI?`<button data-step="-1" aria-current="${step===-1}">Staða hópa</button>`:"")+STEPS.map((n,i)=>`<button data-step="${i}" aria-current="${i===step}" ${i>0&&S.val==null&&!KENNARI?"disabled":""}>${n}${i===4&&S.lokid?'<span class="dot"></span>':""}</button>`).join("");
 }
 function foot(){
   return `<div class="nav-foot">${step>0?`<button class="ghost" data-go="${step-1}">← Til baka</button>`:"<span></span>"}
@@ -236,6 +255,7 @@ function render(){
   tabs();
   const p=S.val!=null?P[S.val]:null;
   let h="";
+  if(step===-1){$("main").innerHTML=overview();return;}
   if(step===0){
     h=`<section class="step"><div><h2>Hópurinn</h2><p class="lead">Skrifið nafn hópsins og hverjir eru í honum. Veljið svo eitt verkefni saman.</p></div>
     <div class="card" style="display:flex;flex-direction:column;gap:12px">
@@ -356,9 +376,111 @@ document.addEventListener("change",e=>{
   if(ds.med!=null&&step===0){/* nöfn uppfærast í vali í skrefi 3 næst þegar það er teiknað */}
 });
 
+/* ---------- Staða hópa (kennari) ---------- */
+let sb=null, OV={state:"loading",groups:[],missing:[],time:null,err:""}, ovTimer=null;
+const norm=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
+function loadSb(){return new Promise((res,rej)=>{if(window.supabase)return res();const x=document.createElement("script");
+  x.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";x.onload=res;x.onerror=rej;document.head.appendChild(x);});}
+async function ovStart(){
+  try{await loadSb();}catch(e){OV={...OV,state:"error",err:"Náði ekki að hlaða Supabase."};render();return;}
+  const C=window.SKIL_CONFIG; sb=supabase.createClient(C.url,C.key);
+  const {data}=await sb.auth.getSession();
+  if(!data.session){OV.state="login";render();return;}
+  await ovLoad();
+}
+async function ovLoad(){
+  try{
+    const t=await sb.from("tasks").select("id").eq("slug","evropuverkefni").maybeSingle();
+    if(t.error)throw t.error;
+    if(!t.data){OV={state:"ok",groups:[],missing:[],ungrouped:[],time:new Date(),none:true};if(step===-1)render();return;}
+    const tid=t.data.id;
+    const [subs,gt]=await Promise.all([
+      sb.from("submissions").select("student_id,status,progress,updated_at,data").eq("task_id",tid),
+      sb.from("group_tasks").select("group_id").eq("task_id",tid)]);
+    if(subs.error)throw subs.error;
+    const cls=(gt.data||[]).map(x=>x.group_id);
+    const mem=cls.length?(await sb.from("group_members").select("student_id").in("group_id",cls)).data||[]:[];
+    const ids=[...new Set([...subs.data.map(x=>x.student_id),...mem.map(x=>x.student_id)])];
+    const st=ids.length?(await sb.from("students").select("id,name").in("id",ids)).data||[]:[];
+    const nm=id=>(st.find(x=>x.id===id)||{}).name||"?";
+    const G=new Map(), ungrouped=[];
+    for(const x of subs.data){
+      const d=x.data||{}, key=norm(d.hopur);
+      if(!key){ungrouped.push({name:nm(x.student_id),val:d.val,when:x.updated_at});continue;}
+      if(!G.has(key))G.set(key,{name:d.hopur.trim(),subs:[]});
+      G.get(key).subs.push({name:nm(x.student_id),d,status:x.status,when:x.updated_at});
+    }
+    const groups=[...G.values()].map(g=>{
+      const vals=g.subs.map(s=>s.d.val).filter(v=>v!=null);
+      const cnt={};vals.forEach(v=>cnt[v]=(cnt[v]||0)+1);
+      const val=vals.length?+Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0]:null;
+      const gat={};g.subs.filter(s=>s.d.val===val).forEach(s=>Object.entries(s.d.gat||{}).forEach(([k,v])=>{if(v)gat[k]=true;}));
+      const req=val!=null?P[val].gat.map((x,i)=>[x,i]).filter(([x])=>!x.opt):[];
+      const done=req.filter(([,i])=>gat[i]).length;
+      const loggedIn=g.subs.map(s=>s.name);
+      const typed=[...new Set(g.subs.flatMap(s=>(s.d.med||[]).map(m=>m.trim()).filter(Boolean)))];
+      const first=n=>norm(n).split(" ")[0];
+      const extra=typed.filter(t=>!loggedIn.some(l=>norm(l)===norm(t)||first(l)===first(t)));
+      const verk=[];const seen=new Set();
+      g.subs.forEach(s=>(s.d.verk||[]).forEach(v=>{const k=norm(v.t);if(k&&!seen.has(k)){seen.add(k);verk.push(v);}}));
+      const heim=g.subs.reduce((n,s)=>n+((s.d.heim||[]).filter(h=>(h.t||"").trim()||(h.u||"").trim()).length),0);
+      const slod=g.subs.map(s=>s.d.slod).find(Boolean)||"";
+      return {name:g.name,val,gat,req,done,pct:req.length?Math.round(100*done/req.length):0,
+        conflict:new Set(vals).size>1,loggedIn,extra,verk,heim,slod,
+        lokid:g.subs.filter(s=>s.d.lokid).map(s=>s.name),
+        when:g.subs.map(s=>s.when).sort().pop()};
+    }).sort((a,b)=>a.name.localeCompare(b.name,"is"));
+    const opened=new Set(subs.data.map(x=>x.student_id));
+    const missing=[...new Set(mem.map(x=>x.student_id))].filter(id=>!opened.has(id)).map(nm).sort((a,b)=>a.localeCompare(b,"is"));
+    OV={state:"ok",groups,missing,ungrouped,time:new Date()};
+  }catch(e){OV={...OV,state:"error",err:e.message||String(e)};}
+  if(step===-1)render();
+  clearTimeout(ovTimer);ovTimer=setTimeout(ovLoad,30000);
+}
+const fmtT=d=>d?new Date(d).toLocaleString("is-IS",{weekday:"short",hour:"2-digit",minute:"2-digit"}):"–";
+function overview(){
+  const head=`<div class="ov-head"><div><h2>Staða hópa</h2><p class="lead">Hópar eru flokkaðir eftir nafninu sem nemendur skrifa í skrefi 1. Uppfærist sjálfkrafa á 30 sekúndna fresti.</p></div>
+    ${OV.state==="ok"?`<div class="status">Uppfært ${fmtT(OV.time)} <button class="sm" data-ov="reload">Uppfæra</button></div>`:""}</div>`;
+  if(OV.state==="loading")return `<section class="step">${head}<p class="status">Sæki gögn …</p></section>`;
+  if(OV.state==="error")return `<section class="step">${head}<p class="warn">Villa: ${esc(OV.err)}</p><button class="sm" data-ov="reload" style="align-self:flex-start">Reyna aftur</button></section>`;
+  if(OV.state==="login")return `<section class="step">${head}<form class="card login" id="ovLogin"><h3 style="margin:0">Innskráning kennara</h3>
+    <p class="tip">Sama netfang og lykilorð og á kennarasíðu hubsins.</p>
+    <input type="email" name="email" placeholder="Netfang" required autocomplete="username">
+    <input type="password" name="pw" placeholder="Lykilorð" required autocomplete="current-password">
+    <button class="pri">Skrá inn</button><p class="warn" id="ovErr" style="margin:0"></p></form></section>`;
+  if(OV.none)return `<section class="step">${head}<div class="card">Enginn nemandi hefur opnað verkefnið enn.</div></section>`;
+  let h=`<section class="step">${head}`;
+  if(!OV.groups.length)h+=`<div class="card">Enginn hópur hefur skráð nafn enn.</div>`;
+  for(const g of OV.groups){
+    const p=g.val!=null?P[g.val]:null, vb=g.verk.filter(v=>v.ok).length;
+    h+=`<details class="grp" style="${g.val!=null?col(g.val):""}"><summary>
+      <div class="top"><b>${esc(g.name)}</b><span class="pn">${p?"Verkefni "+(g.val+1)+": "+esc(p.t):"Ekkert verkefni valið"}</span>
+        <span class="pct">${g.pct}%</span></div>
+      <div class="bar"><i style="width:${g.pct}%;background:var(--c,var(--ok))"></i></div>
+      <div>${g.loggedIn.map(n=>`<span class="chip in" title="Hefur opnað með kóða">${esc(n)}${g.lokid.includes(n)?" ✓":""}</span>`).join("")}${g.extra.map(n=>`<span class="chip" title="Skráð í hópinn en hefur ekki opnað með eigin kóða">${esc(n)}</span>`).join("")}</div>
+      <div class="sub">${g.done}/${g.req.length} atriði í gátlista · ${vb}/${g.verk.length} verk búin · ${g.heim} heimildir · síðast virkt ${fmtT(g.when)}${g.lokid.length?` · <b style="color:var(--ok)">Skilað</b>`:""}</div>
+      ${g.conflict?`<div class="warn">Nemendur í hópnum hafa valið mismunandi verkefni.</div>`:""}
+    </summary>
+    <div class="more"><div><b>Gátlisti</b><ul>${p?p.gat.map((x,i)=>`<li>${g.gat[i]?"✅":"⬜"} ${esc(x.t||x)}${x.opt?" <span class=opt>(val)</span>":""}</li>`).join(""):"<li>–</li>"}</ul></div>
+      <div><b>Verkaskipting</b><ul>${g.verk.length?g.verk.map(v=>`<li>${v.ok?"✅":"⬜"} ${esc(v.t)}${v.hver?` <span class="sub">– ${esc(v.hver)}</span>`:""}</li>`).join(""):"<li class=sub>Ekkert skráð</li>"}</ul>
+      ${g.slod?`<p><b>Afurð:</b> <a href="${esc(g.slod)}" target="_blank" rel="noopener">opna ↗</a></p>`:""}</div></div></details>`;
+  }
+  if(OV.ungrouped.length)h+=`<div class="card"><b>Opnað en án hópnafns:</b> ${OV.ungrouped.map(u=>`<span class="chip in">${esc(u.name)}</span>`).join("")}</div>`;
+  if(OV.missing.length)h+=`<div class="card"><b>Hafa ekki opnað verkefnið:</b> ${OV.missing.map(n=>`<span class="chip">${esc(n)}</span>`).join("")}</div>`;
+  h+=`<p class="tip">Grænn nemandi hefur opnað verkefnið með eigin kóða, ✓ merkir að hann hafi skilað. Grá nöfn eru skráð í hópinn af öðrum en hafa ekki opnað sjálf. Prósentan telur atriði sem einhver í hópnum hefur hakað við. Smelltu á hóp til að sjá gátlistann og verkaskiptinguna.</p></section>`;
+  return h;
+}
+document.addEventListener("click",e=>{if(e.target.closest('[data-ov="reload"]')){OV.state=OV.state==="ok"?"ok":"loading";render();ovLoad();}});
+document.addEventListener("submit",async e=>{
+  if(e.target.id!=="ovLogin")return;e.preventDefault();const f=e.target;
+  const r=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});
+  if(r.error){$("ovErr").textContent="Innskráning tókst ekki. Athugaðu netfang og lykilorð.";return;}
+  OV.state="loading";render();ovLoad();
+});
+
 /* ---------- Ræsing ---------- */
 (async()=>{
-  if(KENNARI){$("teach").hidden=false;render();return;}
+  if(KENNARI){$("teach").hidden=false;render();ovStart();return;}
   render();
   let rec=null;
   if(window.Skil){try{rec=await Skil.init({slug:"evropuverkefni",title:"Hópaverkefni um Evrópu",subject:"Samfélagsfræði",required:false});}catch(e){}}
