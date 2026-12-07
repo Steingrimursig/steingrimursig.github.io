@@ -329,7 +329,7 @@ const RUBRIC = [
 
 /* ================= ÁSTAND ================= */
 const KEY_BASE = "lundapysjur_v1";
-const SKIL = window.Skil && Skil.configured ? Skil : null;
+const SKIL = window.Skil && Skil.configured && !new URLSearchParams(location.search).has("kennari") ? Skil : null;
 let KEY = KEY_BASE + (SKIL && SKIL.code() ? "_" + SKIL.code() : "");
 let LOGGED = false, FEEDBACK = null;
 const TEACHER = new URLSearchParams(location.search).has("kennari");
