@@ -106,6 +106,7 @@ td:first-child{min-width:150px}
 .grp .more{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:15px}
 .grp .more ul{margin:4px 0 0;padding-left:0;list-style:none}
 .grp .more li{padding:2px 0}
+.kl{font-weight:800;color:var(--ink);margin-left:6px}
 .login{max-width:380px;display:flex;flex-direction:column;gap:10px}
 .login input{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px}
 @media (max-width:640px){.grp .more{grid-template-columns:1fr}}
@@ -440,7 +441,7 @@ async function ovLoad(){
 const fmtT=d=>d?new Date(d).toLocaleString("is-IS",{weekday:"short",hour:"2-digit",minute:"2-digit"}):"–";
 function overview(){
   const head=`<div class="ov-head"><div><h2>Staða hópa</h2><p class="lead">Hópar eru flokkaðir eftir nafninu sem nemendur skrifa í skrefi 1. Uppfærist sjálfkrafa á 30 sekúndna fresti.</p></div>
-    ${OV.state==="ok"?`<div class="status">Uppfært ${fmtT(OV.time)} <button class="sm" data-ov="reload">Uppfæra</button></div>`:""}</div>`;
+    <div class="status">${OV.state==="ok"?`Uppfært ${fmtT(OV.time)} <button class="sm" data-ov="reload">Uppfæra</button> `:""}<a class="kl" href="../kennari.html" target="_blank" rel="noopener">Kennarasíða: bekkir og kóðar ↗</a></div></div>`;
   if(OV.state==="loading")return `<section class="step">${head}<p class="status">Sæki gögn …</p></section>`;
   if(OV.state==="error")return `<section class="step">${head}<p class="warn">Villa: ${esc(OV.err)}</p><button class="sm" data-ov="reload" style="align-self:flex-start">Reyna aftur</button></section>`;
   if(OV.state==="login")return `<section class="step">${head}<form class="card login" id="ovLogin"><h3 style="margin:0">Innskráning kennara</h3>
@@ -448,7 +449,7 @@ function overview(){
     <input type="email" name="email" placeholder="Netfang" required autocomplete="username">
     <input type="password" name="pw" placeholder="Lykilorð" required autocomplete="current-password">
     <button class="pri">Skrá inn</button><p class="warn" id="ovErr" style="margin:0"></p></form></section>`;
-  if(OV.none)return `<section class="step">${head}<div class="card">Enginn nemandi hefur opnað verkefnið enn.</div></section>`;
+  if(OV.none)return `<section class="step">${head}<div class="card">Enginn nemandi hefur opnað verkefnið enn.<p class="tip" style="margin-top:10px">Nemendur þurfa persónulegan kóða til að opna verkefnið. Þú býrð til kóða og prentar kóðaspjöld á <a href="../kennari.html" target="_blank" rel="noopener">kennarasíðunni</a>, undir flipanum <b>Hópar og nemendur</b>.</p></div></section>`;
   let h=`<section class="step">${head}`;
   if(!OV.groups.length)h+=`<div class="card">Enginn hópur hefur skráð nafn enn.</div>`;
   for(const g of OV.groups){
